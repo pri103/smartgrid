@@ -41,8 +41,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Public endpoints: only /auth/register and /auth/login (plus infra/docs endpoints)
-        boolean isPublicAuth = path.equals("/auth/login") || path.equals("/auth/register");
+        // Public endpoints: /auth/register, /auth/login, and /auth/refresh (plus infra/docs endpoints)
+        boolean isPublicAuth = path.equals("/auth/login")
+                || path.equals("/auth/register")
+                || path.equals("/auth/refresh");
         boolean isInfraOrDocs = path.equals("/actuator/health")
                 || path.equals("/actuator/info")
                 || path.startsWith("/swagger-ui")
@@ -96,7 +98,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         }
 
-        // Rule 3: Only ADMIN or FACILITY_MANAGER can resolve alerts or manage thresholds
+        // Rule 3: Only ADMIN or FACILITY_MANAGER can resolve alerts or manage thresholds; only ADMIN can delete alerts
+        if ("DELETE".equalsIgnoreCase(method) && path.matches("/alerts/\\d+/?")) {
+            if (!"ADMIN".equals(normalizedRole)) {
+                writeErrorResponse(response, HttpStatus.FORBIDDEN, path,
+                        "Forbidden: ADMIN role required to delete alerts. Current role: " + rawRole);
+                return;
+            }
+        }
         if (("PUT".equalsIgnoreCase(method) && path.matches("/alerts/\\d+/resolve/?"))
                 || (("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method))
                 && path.startsWith("/alerts/thresholds"))) {
@@ -111,6 +120,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         final String fUserId = (userId != null) ? userId.toString() : "";
         final String fUsername = (username != null) ? username : "";
         final String fRole = normalizedRole;
+        List<String> tokenRoles = jwtValidator.extractRoles(token);
+        final String fRoles = (tokenRoles != null && !tokenRoles.isEmpty())
+                ? String.join(",", tokenRoles.stream().map(this::normalizeRole).toList())
+                : normalizedRole;
 
         HttpServletRequestWrapper wrappedRequest = new HttpServletRequestWrapper(request) {
             @Override
@@ -118,6 +131,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 if ("X-User-Id".equalsIgnoreCase(name)) return fUserId;
                 if ("X-User-Name".equalsIgnoreCase(name)) return fUsername;
                 if ("X-User-Role".equalsIgnoreCase(name)) return fRole;
+                if ("X-User-Roles".equalsIgnoreCase(name)) return fRoles;
                 return super.getHeader(name);
             }
 
@@ -132,6 +146,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 if ("X-User-Role".equalsIgnoreCase(name)) {
                     return Collections.enumeration(List.of(fRole));
                 }
+                if ("X-User-Roles".equalsIgnoreCase(name)) {
+                    return Collections.enumeration(List.of(fRoles));
+                }
                 return super.getHeaders(name);
             }
 
@@ -141,6 +158,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 if (!names.contains("X-User-Id")) names.add("X-User-Id");
                 if (!names.contains("X-User-Name")) names.add("X-User-Name");
                 if (!names.contains("X-User-Role")) names.add("X-User-Role");
+                if (!names.contains("X-User-Roles")) names.add("X-User-Roles");
                 return Collections.enumeration(names);
             }
         };

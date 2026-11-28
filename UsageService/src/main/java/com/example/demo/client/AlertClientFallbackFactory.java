@@ -23,7 +23,7 @@ public class AlertClientFallbackFactory implements FallbackFactory<AlertClient> 
             public AlertResponseDto createAlert(AlertRequestDto request) {
                 log.warn("Circuit breaker fallback for ALERT-SERVICE createAlert(meterId={}): {}",
                         request.getMeterId(), cause.getMessage());
-                return new AlertResponseDto(
+                AlertResponseDto fallback = new AlertResponseDto(
                         null,
                         request.getMeterId(),
                         request.getThreshold(),
@@ -32,6 +32,10 @@ public class AlertClientFallbackFactory implements FallbackFactory<AlertClient> 
                         "DEFERRED",
                         LocalDateTime.now()
                 );
+                fallback.setUsageId(request.getUsageId());
+                fallback.setType(request.getType());
+                fallback.setSeverity(request.getSeverity());
+                return fallback;
             }
 
             @Override

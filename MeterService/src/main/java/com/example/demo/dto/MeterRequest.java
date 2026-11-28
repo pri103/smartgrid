@@ -1,5 +1,6 @@
 package com.example.demo.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
@@ -7,12 +8,14 @@ import java.time.LocalDate;
 
 public class MeterRequest {
 
+    @JsonAlias("meterCode")
     @NotBlank(message = "Meter number cannot be blank")
     private String meterNumber;
 
     @NotBlank(message = "Location cannot be blank")
     private String location;
 
+    @JsonAlias("customerName")
     @NotBlank(message = "Owner cannot be blank")
     private String owner;
 

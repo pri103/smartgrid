@@ -1,12 +1,15 @@
 package com.example.demo.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDate;
 
 public class MeterUpdateRequest {
+    @JsonAlias("meterCode")
     private String meterNumber;
     private String location;
+    @JsonAlias("customerName")
     private String owner;
     private String status;
 

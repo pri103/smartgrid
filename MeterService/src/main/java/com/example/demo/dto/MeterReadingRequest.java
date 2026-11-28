@@ -1,5 +1,6 @@
 package com.example.demo.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.time.LocalDateTime;
@@ -10,6 +11,7 @@ public class MeterReadingRequest {
 
     private LocalDateTime timestamp; // Defaults to now if null
 
+    @JsonAlias("kwh")
     @NotNull(message = "Consumption cannot be null")
     @PositiveOrZero(message = "Consumption must be greater than or equal to 0")
     private Double consumption;

@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.AuthResponse;
 import com.example.demo.dto.LoginRequest;
+import com.example.demo.dto.RefreshRequest;
 import com.example.demo.dto.RegisterRequest;
 import com.example.demo.dto.UpdateRoleRequest;
 import com.example.demo.dto.UserDto;
@@ -40,6 +41,19 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(
+            @Valid @RequestBody(required = false) RefreshRequest request,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String refreshToken = (request != null && request.getRefreshToken() != null && !request.getRefreshToken().isBlank())
+                ? request.getRefreshToken().trim()
+                : null;
+        if (refreshToken == null && authHeader != null && authHeader.startsWith("Bearer ")) {
+            refreshToken = authHeader.substring(7).trim();
+        }
+        return ResponseEntity.ok(authService.refresh(refreshToken));
+    }
+
     @GetMapping("/validate")
     public ResponseEntity<Map<String, Object>> validateToken(
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
@@ -48,7 +62,7 @@ public class AuthController {
         }
 
         String token = authHeader.substring(7).trim();
-        if (!jwtUtil.validateToken(token)) {
+        if (!jwtUtil.isAccessToken(token)) {
             throw new UnauthorizedException("Invalid or expired JWT token");
         }
 
@@ -57,6 +71,7 @@ public class AuthController {
         result.put("userId", jwtUtil.extractUserId(token));
         result.put("username", jwtUtil.extractUsername(token));
         result.put("role", jwtUtil.extractRole(token));
+        result.put("roles", jwtUtil.extractRoles(token));
         return ResponseEntity.ok(result);
     }
 

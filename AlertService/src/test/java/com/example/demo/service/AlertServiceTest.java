@@ -99,4 +99,27 @@ class AlertServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Alert not found with id: 999");
     }
+
+    @Test
+    @DisplayName("createAlert: returns existing alert when same usageId and type already exist")
+    void createAlert_duplicateUsageAndType_preventsDuplicate() {
+        Alert existing = new Alert(1L, 50.0, 75.0, "Existing spike", "OPEN");
+        existing.setId(99L);
+        existing.setUsageId(500L);
+        existing.setType("SPIKE");
+        existing.setSeverity("HIGH");
+
+        AlertRequest request = new AlertRequest(1L, 50.0, 75.0, "Duplicate spike", "OPEN");
+        request.setUsageId(500L);
+        request.setType("SPIKE");
+        request.setSeverity("HIGH");
+
+        when(alertRepository.findFirstByUsageIdAndTypeOrderByCreatedAtDesc(500L, "SPIKE"))
+                .thenReturn(Optional.of(existing));
+
+        AlertResponse result = alertService.createAlert(request);
+
+        assertThat(result.getId()).isEqualTo(99L);
+        verify(alertRepository, never()).save(any(Alert.class));
+    }
 }

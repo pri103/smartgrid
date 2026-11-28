@@ -1,6 +1,9 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.AnomalyDto;
+import com.example.demo.dto.AnomalyReportDto;
 import com.example.demo.dto.DashboardSummaryDto;
+import com.example.demo.dto.ForecastResponseDto;
 import com.example.demo.dto.MeterReadingDto;
 import com.example.demo.dto.UsageRequest;
 import com.example.demo.dto.UsageResponse;
@@ -57,6 +60,30 @@ public class UsageController {
             @RequestHeader(value = "X-User-Id", required = false) Long userId,
             @RequestHeader(value = "X-User-Role", required = false) String role) {
         return ResponseEntity.ok(usageService.getAllReadings(userId, role));
+    }
+
+    @GetMapping("/anomalies")
+    public ResponseEntity<List<AnomalyDto>> getAllAnomalies(
+            @RequestParam(required = false) Long meterId,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        return ResponseEntity.ok(usageService.getAllAnomalies(meterId, userId, role));
+    }
+
+    @GetMapping("/{meterId}/anomalies")
+    public ResponseEntity<AnomalyReportDto> getAnomaliesForMeter(
+            @PathVariable Long meterId,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        return ResponseEntity.ok(usageService.getAnomaliesForMeter(meterId, userId, role));
+    }
+
+    @GetMapping("/{meterId}/forecast")
+    public ResponseEntity<ForecastResponseDto> getNextDayForecast(
+            @PathVariable Long meterId,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        return ResponseEntity.ok(usageService.getNextDayForecast(meterId, userId, role));
     }
 
     @GetMapping("/{meterId}")

@@ -146,4 +146,36 @@ class MeterControllerTest {
                 .andExpect(jsonPath("$.status", is(404)))
                 .andExpect(jsonPath("$.message", containsString("Meter not found with id: 999")));
     }
+
+    @Test
+    @DisplayName("POST /meters accepts meterCode and customerName aliases and returns compatible fields")
+    void registerMeter_acceptsBackwardCompatibleAliases() throws Exception {
+        MeterDto created = new MeterDto(10L, "M900", "Substation Z", "Grid Customer", "ACTIVE", 55.0, null);
+        when(meterService.registerMeter(any(MeterRequest.class))).thenReturn(created);
+
+        mockMvc.perform(post("/meters")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"meterCode\":\"M900\",\"location\":\"Substation Z\",\"customerName\":\"Grid Customer\",\"threshold\":55.0}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id", is(10)))
+                .andExpect(jsonPath("$.meterId", is(10)))
+                .andExpect(jsonPath("$.meterNumber", is("M900")))
+                .andExpect(jsonPath("$.meterCode", is("M900")))
+                .andExpect(jsonPath("$.owner", is("Grid Customer")))
+                .andExpect(jsonPath("$.customerName", is("Grid Customer")));
+    }
+
+    @Test
+    @DisplayName("POST /meters returns standardized 400 JSON on malformed JSON payload")
+    void registerMeter_malformedJson_returnsStandard400() throws Exception {
+        mockMvc.perform(post("/meters")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{invalid-json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.timestamp").exists())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.error", is("Bad Request")))
+                .andExpect(jsonPath("$.message").exists())
+                .andExpect(jsonPath("$.path", is("/meters")));
+    }
 }

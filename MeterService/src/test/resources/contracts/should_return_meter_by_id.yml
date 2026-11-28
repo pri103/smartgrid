@@ -1,0 +1,31 @@
+description: Returns meter details by id for UsageService consumer validation
+name: should_return_meter_by_id
+request:
+  method: GET
+  url: /meters/1
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    id: 1
+    meterId: 1
+    meterNumber: M001
+    meterCode: M001
+    location: Substation Alpha - Sector 1
+    owner: Priya
+    customerName: Priya
+    status: ACTIVE
+    threshold: 50.0
+    userId: 4
+  matchers:
+    body:
+      - path: $.meterId
+        type: by_regex
+        value: "[0-9]+"
+      - path: $.meterNumber
+        type: by_regex
+        value: ".+"
+      - path: $.threshold
+        type: by_regex
+        value: "[0-9]+(\\.[0-9]+)?"

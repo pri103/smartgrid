@@ -18,8 +18,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -31,6 +34,8 @@ public class UsageService {
     private final UsageRepository usageRepository;
     private final MeterClient meterClient;
     private final AlertClient alertClient;
+    private final AnomalyDetectionEngine anomalyEngine = new AnomalyDetectionEngine();
+    private final ConsumptionForecastEngine forecastEngine = new ConsumptionForecastEngine();
 
     public UsageService(UsageRepository usageRepository,
                         MeterClient meterClient,
@@ -47,54 +52,58 @@ public class UsageService {
 
     @Transactional
     public MeterReadingDto recordUsage(UsageRequest request, Long requesterUserId, String requesterRole) {
-        // Validate meter exists and requester has access in a single Eureka-routed call
+        // 1 & 2. Validate meter exists and requester has access in a single Eureka-routed call
         MeterDto meter = verifyMeterAccess(request.getMeterId(), requesterUserId, requesterRole);
 
         LocalDateTime timestamp = (request.getTimestamp() != null) ? request.getTimestamp() : LocalDateTime.now();
+        Double voltage = (request.getVoltage() != null) ? request.getVoltage() : 230.0;
 
-        Double voltage = (request.getVoltage() != null && request.getVoltage() > 0)
-                ? request.getVoltage()
-                : 230.0;
+        // Fetch prior historical readings before saving the new record for unbiased statistical Z-score evaluation
+        List<UsageRecord> historicalRecords = usageRepository.findByMeterIdOrderByTimestampDesc(request.getMeterId());
 
+        // 3. Save usage record
         UsageRecord record = new UsageRecord(
                 request.getMeterId(),
                 timestamp,
                 request.getConsumption(),
                 voltage
         );
-
         UsageRecord saved = usageRepository.save(record);
 
-        // Threshold breach check & automatic ALERT-SERVICE call
-        double threshold = (meter.getThreshold() != null && meter.getThreshold() > 0)
-                ? meter.getThreshold()
-                : 50.0;
+        // 4. Perform rule-based + statistical anomaly detection
+        List<AnomalyDto> anomalies = anomalyEngine.evaluate(saved, meter, historicalRecords);
 
-        if (request.getConsumption() > threshold) {
+        // 5. Dispatch unique alerts per (usageId, anomalyType) through ALERT-SERVICE
+        Set<String> dispatchedTypes = new HashSet<>();
+        for (AnomalyDto anomaly : anomalies) {
+            if (!dispatchedTypes.add(anomaly.getType())) {
+                continue;
+            }
             try {
-                String alertMsg = String.format(
-                        "Critical Overload: Meter %s (ID: %d) exceeded safety threshold of %.2f kWh with consumption of %.2f kWh!",
-                        meter.getMeterNumber(), request.getMeterId(), threshold, request.getConsumption());
-
                 AlertRequestDto alertReq = new AlertRequestDto(
                         request.getMeterId(),
-                        threshold,
-                        request.getConsumption(),
-                        alertMsg,
+                        anomaly.getThreshold(),
+                        anomaly.getConsumption(),
+                        anomaly.getMessage(),
                         "OPEN"
                 );
                 alertReq.setUsageId(saved.getId());
-                alertReq.setType("OVERLOAD");
-                alertReq.setSeverity("HIGH");
+                alertReq.setType(anomaly.getType());
+                alertReq.setSeverity(anomaly.getSeverity());
 
                 alertClient.createAlert(alertReq);
-                log.info("Dispatched anomaly alert to ALERT-SERVICE for meter {}", request.getMeterId());
+                log.info("Dispatched {} ({}) alert to ALERT-SERVICE for meter {} usage {}",
+                        anomaly.getType(), anomaly.getSeverity(), request.getMeterId(), saved.getId());
             } catch (Exception e) {
-                log.error("Failed to post alert to ALERT-SERVICE: {}", e.getMessage());
+                log.error("Failed to post {} alert to ALERT-SERVICE for meter {}: {}",
+                        anomaly.getType(), request.getMeterId(), e.getMessage());
             }
         }
 
-        return toDto(saved);
+        MeterReadingDto dto = toDto(saved);
+        dto.setAnomalyDetected(!anomalies.isEmpty());
+        dto.setAnomalies(anomalies);
+        return dto;
     }
 
     @Transactional(readOnly = true)
@@ -295,6 +304,97 @@ public class UsageService {
                 recentAlerts,
                 recentReadings
         );
+    }
+
+    @Transactional(readOnly = true)
+    public AnomalyReportDto getAnomaliesForMeter(Long meterId, Long requesterUserId, String requesterRole) {
+        MeterDto meter = verifyMeterAccess(meterId, requesterUserId, requesterRole);
+        List<UsageRecord> chronological = getRecordsWithFallback(meterId).stream()
+                .sorted(Comparator.comparing(UsageRecord::getTimestamp))
+                .toList();
+
+        List<AnomalyDto> allAnomalies = new ArrayList<>();
+        List<UsageRecord> runningHistory = new ArrayList<>();
+        for (UsageRecord rec : chronological) {
+            allAnomalies.addAll(anomalyEngine.evaluate(rec, meter, runningHistory));
+            runningHistory.add(rec);
+        }
+        allAnomalies.sort(Comparator.comparing(AnomalyDto::getTimestamp, Comparator.nullsLast(Comparator.reverseOrder())));
+
+        AnomalyDetectionEngine.StatsSummary stats = anomalyEngine.computeStats(chronological);
+        return new AnomalyReportDto(
+                meterId,
+                meter.getMeterNumber(),
+                chronological.size(),
+                allAnomalies.size(),
+                stats.sufficientData(),
+                stats.mean(),
+                stats.stdDev(),
+                allAnomalies
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<AnomalyDto> getAllAnomalies(Long meterIdFilter, Long requesterUserId, String requesterRole) {
+        if (meterIdFilter != null) {
+            return getAnomaliesForMeter(meterIdFilter, requesterUserId, requesterRole).getAnomalies();
+        }
+        List<MeterDto> meters;
+        try {
+            meters = ("USER".equalsIgnoreCase(requesterRole) && requesterUserId != null)
+                    ? meterClient.getMetersByUserId(requesterUserId)
+                    : meterClient.getAllMeters();
+        } catch (Exception e) {
+            log.warn("Could not fetch meters for anomaly overview: {}", e.getMessage());
+            return Collections.emptyList();
+        }
+        if (meters == null || meters.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Map<Long, MeterDto> meterMap = new LinkedHashMap<>();
+        for (MeterDto m : meters) {
+            if (m.getMeterId() != null) {
+                meterMap.put(m.getMeterId(), m);
+            }
+        }
+
+        List<UsageRecord> records = usageRepository.findByMeterIdInOrderByTimestampDesc(new ArrayList<>(meterMap.keySet()));
+        Map<Long, List<UsageRecord>> byMeter = records.stream()
+                .collect(Collectors.groupingBy(UsageRecord::getMeterId));
+
+        List<AnomalyDto> allAnomalies = new ArrayList<>();
+        for (Map.Entry<Long, List<UsageRecord>> entry : byMeter.entrySet()) {
+            MeterDto meter = meterMap.get(entry.getKey());
+            List<UsageRecord> chronological = entry.getValue().stream()
+                    .sorted(Comparator.comparing(UsageRecord::getTimestamp))
+                    .toList();
+            List<UsageRecord> runningHistory = new ArrayList<>();
+            for (UsageRecord rec : chronological) {
+                allAnomalies.addAll(anomalyEngine.evaluate(rec, meter, runningHistory));
+                runningHistory.add(rec);
+            }
+        }
+        allAnomalies.sort(Comparator.comparing(AnomalyDto::getTimestamp, Comparator.nullsLast(Comparator.reverseOrder())));
+        return allAnomalies;
+    }
+
+    @Transactional(readOnly = true)
+    public ForecastResponseDto getNextDayForecast(Long meterId, Long requesterUserId, String requesterRole) {
+        MeterDto meter = verifyMeterAccess(meterId, requesterUserId, requesterRole);
+        List<UsageRecord> records = getRecordsWithFallback(meterId);
+        return forecastEngine.forecastNextDay(meterId, meter, records);
+    }
+
+    private List<UsageRecord> getRecordsWithFallback(Long meterId) {
+        List<UsageRecord> records = usageRepository.findByMeterIdOrderByTimestampDesc(meterId);
+        if (!records.isEmpty()) {
+            return records;
+        }
+        return fetchFallbackMeterReadings(meterId, null, null).stream()
+                .map(dto -> new UsageRecord(dto.getMeterId(), dto.getTimestamp(), dto.getConsumption(),
+                        dto.getVoltage() != null ? dto.getVoltage() : 230.0))
+                .collect(Collectors.toList());
     }
 
     private MeterDto verifyMeterAccess(Long meterId, Long requesterUserId, String requesterRole) {

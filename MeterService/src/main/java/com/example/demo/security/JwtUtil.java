@@ -21,16 +21,22 @@ public class JwtUtil {
     }
 
     public boolean validateToken(String token) {
+        if (token == null || token.isBlank()) {
+            return false;
+        }
         try {
-            getClaims(token);
-            return true;
+            Claims claims = getClaims(token);
+            String tokenType = claims.get("tokenType", String.class);
+            return tokenType == null || !"refresh".equalsIgnoreCase(tokenType);
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
     }
 
     public String extractUsername(String token) {
-        return getClaims(token).getSubject();
+        Claims claims = getClaims(token);
+        String subject = claims.getSubject();
+        return (subject != null && !subject.isBlank()) ? subject : claims.get("username", String.class);
     }
 
     public Long extractUserId(String token) {
@@ -41,7 +47,16 @@ public class JwtUtil {
     }
 
     public String extractRole(String token) {
-        return getClaims(token).get("role", String.class);
+        Claims claims = getClaims(token);
+        String role = claims.get("role", String.class);
+        if (role != null && !role.isBlank()) {
+            return role;
+        }
+        Object rawRoles = claims.get("roles");
+        if (rawRoles instanceof java.util.List<?> list && !list.isEmpty()) {
+            return list.get(0).toString();
+        }
+        return null;
     }
 
     private Claims getClaims(String token) {

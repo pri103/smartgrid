@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .requestMatchers(
                         "/auth/register",
                         "/auth/login",
+                        "/auth/refresh",
                         "/actuator/health",
                         "/actuator/info",
                         "/v3/api-docs/**",
@@ -68,9 +69,11 @@ public class SecurityConfig {
     private void writeJsonError(HttpServletResponse response, HttpStatus status, String path, String message) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        String escapedMessage = (message != null ? message : "").replace("\\", "\\\\").replace("\"", "\\\"");
+        String escapedPath = (path != null ? path : "").replace("\\", "\\\\").replace("\"", "\\\"");
         String json = String.format(
                 "{\"timestamp\":\"%s\",\"status\":%d,\"error\":\"%s\",\"message\":\"%s\",\"path\":\"%s\"}",
-                LocalDateTime.now(), status.value(), status.getReasonPhrase(), message, path
+                LocalDateTime.now(), status.value(), status.getReasonPhrase(), escapedMessage, escapedPath
         );
         response.getWriter().write(json);
     }

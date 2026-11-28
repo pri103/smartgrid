@@ -6,7 +6,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "usage_records", indexes = {
         @Index(name = "idx_usage_meter_id", columnList = "meter_id"),
-        @Index(name = "idx_usage_timestamp", columnList = "timestamp")
+        @Index(name = "idx_usage_timestamp", columnList = "timestamp"),
+        @Index(name = "idx_usage_meter_time", columnList = "meter_id, timestamp DESC")
 })
 public class UsageRecord {
 
@@ -38,6 +39,16 @@ public class UsageRecord {
         this.timestamp = (timestamp != null) ? timestamp : LocalDateTime.now();
         this.consumption = consumption;
         this.voltage = voltage;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.timestamp == null) {
+            this.timestamp = LocalDateTime.now();
+        }
+        if (this.voltage == null) {
+            this.voltage = 230.0;
+        }
     }
 
     public Long getId() { return id; }

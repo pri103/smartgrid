@@ -4,7 +4,12 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "alerts")
+@Table(name = "alerts", indexes = {
+        @Index(name = "idx_alerts_meter_id", columnList = "meter_id"),
+        @Index(name = "idx_alerts_status", columnList = "status"),
+        @Index(name = "idx_alerts_usage_id", columnList = "usage_id"),
+        @Index(name = "idx_alerts_type", columnList = "alert_type")
+})
 public class Alert {
 
     @Id
@@ -56,6 +61,22 @@ public class Alert {
         this.createdAt = LocalDateTime.now();
         this.type = "OVERLOAD";
         this.severity = "HIGH";
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        if (this.status == null || this.status.isBlank()) {
+            this.status = "OPEN";
+        }
+        if (this.type == null || this.type.isBlank()) {
+            this.type = "OVERLOAD";
+        }
+        if (this.severity == null || this.severity.isBlank()) {
+            this.severity = "HIGH";
+        }
     }
 
     public Long getId() {

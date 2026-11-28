@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -40,10 +41,24 @@ public class AlertService {
 
     @Transactional
     public AlertResponse createAlert(AlertRequest request) {
+        String normalizedType = normalizeToken(request.getType(), ALERT_TYPES, "OVERLOAD",
+                "Alert type must be one of OVERLOAD, SPIKE, LOW_VOLTAGE, TAMPER");
+        String normalizedSeverity = normalizeToken(request.getSeverity(), SEVERITIES, "HIGH",
+                "Alert severity must be one of LOW, MEDIUM, HIGH, CRITICAL");
+
+        // Prevent duplicate alerts for the same reading (usageId) and anomaly type
+        if (request.getUsageId() != null) {
+            Optional<Alert> existing = alertRepository.findFirstByUsageIdAndTypeOrderByCreatedAtDesc(
+                    request.getUsageId(), normalizedType);
+            if (existing.isPresent()) {
+                return toAlertResponse(existing.get());
+            }
+        }
+
         String message = request.getMessage();
         if (message == null || message.isBlank()) {
-            message = String.format("Anomaly detected: consumption %.2f kWh exceeded threshold %.2f kWh for meter ID %d",
-                    request.getActualConsumption(), request.getThreshold(), request.getMeterId());
+            message = String.format("Anomaly detected (%s): consumption %.2f kWh (threshold %.2f kWh) for meter ID %d",
+                    normalizedType, request.getActualConsumption(), request.getThreshold(), request.getMeterId());
         }
 
         Alert alert = new Alert(
@@ -54,10 +69,8 @@ public class AlertService {
                 request.getStatus()
         );
         alert.setUsageId(request.getUsageId());
-        alert.setType(normalizeToken(request.getType(), ALERT_TYPES, "OVERLOAD",
-                "Alert type must be one of OVERLOAD, SPIKE, LOW_VOLTAGE, TAMPER"));
-        alert.setSeverity(normalizeToken(request.getSeverity(), SEVERITIES, "HIGH",
-                "Alert severity must be one of LOW, MEDIUM, HIGH, CRITICAL"));
+        alert.setType(normalizedType);
+        alert.setSeverity(normalizedSeverity);
         return toAlertResponse(alertRepository.save(alert));
     }
 

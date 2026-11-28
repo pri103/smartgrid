@@ -13,6 +13,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -30,16 +31,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7).trim();
-            if (jwtUtil.validateToken(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (jwtUtil.isAccessToken(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
                 String username = jwtUtil.extractUsername(token);
-                String role = jwtUtil.extractRole(token);
-                String authority = normalizeRoleAuthority(role);
+                List<String> roles = jwtUtil.extractRoles(token);
+                List<SimpleGrantedAuthority> authorities = roles.isEmpty()
+                        ? List.of(new SimpleGrantedAuthority(normalizeRoleAuthority(jwtUtil.extractRole(token))))
+                        : roles.stream()
+                                .map(this::normalizeRoleAuthority)
+                                .map(SimpleGrantedAuthority::new)
+                                .collect(Collectors.toList());
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 username,
                                 null,
-                                List.of(new SimpleGrantedAuthority(authority))
+                                authorities
                         );
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);

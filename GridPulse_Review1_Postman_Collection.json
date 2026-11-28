@@ -1,15 +1,17 @@
 {
   "info": {
-    "_postman_id": "gridpulse-smartgrid-review-1",
-    "name": "PS041: Smart Grid - Complete Demo Collection",
-    "description": "GridPulse Energy Analytics - Complete demo flow: Eureka, Auth (USER/ADMIN/FACILITY_MANAGER), Meter CRUD, Usage logging + threshold breach alert, Time-range & aggregate reports, Threshold config, Actuator, and Load Balancing.",
+    "_postman_id": "gridpulse-smartgrid-phase2",
+    "name": "PS041: Smart Grid - Complete Demo & Phase 2 Collection",
+    "description": "GridPulse Energy Analytics - Complete Phase 2 collection: Eureka, Auth (Register, Login, Refresh), Gateway RBAC (401/403), Meter CRUD, Usage Ingestion (normal/overload/low-voltage), Daily & Monthly Reports, Anomaly Analytics, Next-Day Forecast, and Alert Resolution.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "gateway_url", "value": "http://localhost:8000", "type": "string" },
     { "key": "eureka_url", "value": "http://localhost:9000", "type": "string" },
     { "key": "user_token", "value": "", "type": "string" },
+    { "key": "user_refresh_token", "value": "", "type": "string" },
     { "key": "admin_token", "value": "", "type": "string" },
+    { "key": "admin_refresh_token", "value": "", "type": "string" },
     { "key": "manager_token", "value": "", "type": "string" },
     { "key": "created_meter_id", "value": "1", "type": "string" },
     { "key": "created_alert_id", "value": "1", "type": "string" }
@@ -39,19 +41,26 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{user_token}}" }],
             "url": "{{gateway_url}}/meters/instance-info",
-            "description": "Run two MeterService instances (e.g. 8082 and 8092) and send repeatedly to observe port alternation."
+            "description": "Run two MeterService instances (e.g. 8082 and 8085) and send repeatedly to observe port alternation."
           }
         }
       ]
     },
     {
-      "name": "2. Authentication & Roles (Auth Service)",
+      "name": "2. Authentication, Refresh & Roles (Auth Service)",
       "item": [
         {
           "name": "2.1 Register USER -> 201 Created",
           "event": [{
             "listen": "test",
-            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('user_token', j.token);"] }
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "var j = pm.response.json();",
+                "if (j.token) pm.collectionVariables.set('user_token', j.token);",
+                "if (j.refreshToken) pm.collectionVariables.set('user_refresh_token', j.refreshToken);"
+              ]
+            }
           }],
           "request": {
             "method": "POST",
@@ -64,7 +73,14 @@
           "name": "2.2 Register ADMIN -> 201 Created",
           "event": [{
             "listen": "test",
-            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('admin_token', j.token);"] }
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "var j = pm.response.json();",
+                "if (j.token) pm.collectionVariables.set('admin_token', j.token);",
+                "if (j.refreshToken) pm.collectionVariables.set('admin_refresh_token', j.refreshToken);"
+              ]
+            }
           }],
           "request": {
             "method": "POST",
@@ -77,7 +93,14 @@
           "name": "2.3 Login as Seeded USER (student_user)",
           "event": [{
             "listen": "test",
-            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('user_token', j.token);"] }
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "var j = pm.response.json();",
+                "if (j.token) pm.collectionVariables.set('user_token', j.token);",
+                "if (j.refreshToken) pm.collectionVariables.set('user_refresh_token', j.refreshToken);"
+              ]
+            }
           }],
           "request": {
             "method": "POST",
@@ -90,7 +113,14 @@
           "name": "2.4 Login as Seeded ADMIN (faculty_admin)",
           "event": [{
             "listen": "test",
-            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('admin_token', j.token);"] }
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "var j = pm.response.json();",
+                "if (j.token) pm.collectionVariables.set('admin_token', j.token);",
+                "if (j.refreshToken) pm.collectionVariables.set('admin_refresh_token', j.refreshToken);"
+              ]
+            }
           }],
           "request": {
             "method": "POST",
@@ -113,7 +143,28 @@
           }
         },
         {
-          "name": "2.6 Duplicate Register -> 409 Conflict",
+          "name": "2.6 Refresh Token (ADMIN) -> 200 OK",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Refresh succeeded', function () { pm.response.to.have.status(200); });",
+                "var j = pm.response.json();",
+                "if (j.token) pm.collectionVariables.set('admin_token', j.token);",
+                "if (j.refreshToken) pm.collectionVariables.set('admin_refresh_token', j.refreshToken);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{admin_refresh_token}}\"\n}" },
+            "url": "{{gateway_url}}/auth/refresh"
+          }
+        },
+        {
+          "name": "2.7 Duplicate Register -> 409 Conflict",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -128,10 +179,18 @@
       "item": [
         {
           "name": "3.1 Missing Token -> 401 Unauthorized",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Returns 401', function () { pm.response.to.have.status(401); });"] }
+          }],
           "request": { "method": "GET", "url": "{{gateway_url}}/meters" }
         },
         {
           "name": "3.2 Invalid Token -> 401 Unauthorized",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Returns 401', function () { pm.response.to.have.status(401); });"] }
+          }],
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer invalid_jwt_token" }],
@@ -140,6 +199,10 @@
         },
         {
           "name": "3.3 USER creates Meter -> 403 Forbidden",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Returns 403', function () { pm.response.to.have.status(403); });"] }
+          }],
           "request": {
             "method": "POST",
             "header": [
@@ -148,6 +211,18 @@
             ],
             "body": { "mode": "raw", "raw": "{\n  \"meterNumber\": \"M900\",\n  \"location\": \"Blocked Sector\",\n  \"owner\": \"User\",\n  \"threshold\": 50.0\n}" },
             "url": "{{gateway_url}}/meters"
+          }
+        },
+        {
+          "name": "3.4 USER accesses Admin Users List -> 403 Forbidden",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Returns 403', function () { pm.response.to.have.status(403); });"] }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{user_token}}" }],
+            "url": "{{gateway_url}}/auth/users"
           }
         }
       ]
@@ -222,7 +297,7 @@
       ]
     },
     {
-      "name": "5. Usage Logging & Reports (Usage Service)",
+      "name": "5. Usage Ingestion, Reports, Anomalies & Forecast (Usage Service)",
       "item": [
         {
           "name": "5.1 Post Normal Usage Reading -> 201 Created",
@@ -232,19 +307,19 @@
               { "key": "Content-Type", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{admin_token}}" }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"meterId\": 1,\n  \"consumption\": 32.5\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"meterId\": 1,\n  \"consumption\": 18.5,\n  \"voltage\": 230.0\n}" },
             "url": "{{gateway_url}}/usage"
           }
         },
         {
-          "name": "5.2 Post High Usage (Breach Triggers Alert!) -> 201 Created",
+          "name": "5.2 Post High Usage + Low Voltage (Triggers OVERLOAD & LOW_VOLTAGE Alerts) -> 201 Created",
           "request": {
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{admin_token}}" }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"meterId\": 1,\n  \"consumption\": 88.4\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"meterId\": 1,\n  \"consumption\": 88.4,\n  \"voltage\": 182.0\n}" },
             "url": "{{gateway_url}}/usage"
           }
         },
@@ -261,19 +336,19 @@
           }
         },
         {
-          "name": "5.4 Time-Range Query -> 200 OK",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
-            "url": "{{gateway_url}}/usage/1?from=2025-01-01T00:00:00&to=2027-01-01T00:00:00"
-          }
-        },
-        {
-          "name": "5.5 Daily Usage Report -> 200 OK",
+          "name": "5.4 Daily Usage Report -> 200 OK",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
             "url": "{{gateway_url}}/usage/1/daily"
+          }
+        },
+        {
+          "name": "5.5 Monthly Usage Report -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/usage/1/monthly"
           }
         },
         {
@@ -283,6 +358,30 @@
             "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
             "url": "{{gateway_url}}/usage/1/summary"
           }
+        },
+        {
+          "name": "5.7 View All Detected Anomalies -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/usage/anomalies"
+          }
+        },
+        {
+          "name": "5.8 View Meter Anomaly Report -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/usage/1/anomalies"
+          }
+        },
+        {
+          "name": "5.9 Retrieve Next-Day Forecast -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/usage/1/forecast"
+          }
         }
       ]
     },
@@ -290,7 +389,19 @@
       "name": "6. Alerts & Threshold Config (Alert Service)",
       "item": [
         {
-          "name": "6.1 List Alerts for Meter 1 -> 200 OK",
+          "name": "6.1 View All Alerts -> 200 OK",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["var arr = pm.response.json(); if (Array.isArray(arr) && arr.length > 0) pm.collectionVariables.set('created_alert_id', arr[0].id);"] }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/alerts"
+          }
+        },
+        {
+          "name": "6.2 List Alerts for Meter 1 -> 200 OK",
           "event": [{
             "listen": "test",
             "script": { "type": "text/javascript", "exec": ["var arr = pm.response.json(); if (Array.isArray(arr) && arr.length > 0) pm.collectionVariables.set('created_alert_id', arr[0].id);"] }
@@ -302,7 +413,7 @@
           }
         },
         {
-          "name": "6.2 Configure Threshold (FACILITY_MANAGER) -> 200 OK",
+          "name": "6.3 Configure Threshold (FACILITY_MANAGER) -> 200 OK",
           "request": {
             "method": "PUT",
             "header": [
@@ -314,7 +425,7 @@
           }
         },
         {
-          "name": "6.3 Get Threshold Config for Meter 1 -> 200 OK",
+          "name": "6.4 Get Threshold Config for Meter 1 -> 200 OK",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{user_token}}" }],
@@ -322,7 +433,11 @@
           }
         },
         {
-          "name": "6.4 Resolve Alert as USER -> 403 Forbidden",
+          "name": "6.5 Resolve Alert as USER -> 403 Forbidden",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Returns 403', function () { pm.response.to.have.status(403); });"] }
+          }],
           "request": {
             "method": "PUT",
             "header": [{ "key": "Authorization", "value": "Bearer {{user_token}}" }],
@@ -330,7 +445,7 @@
           }
         },
         {
-          "name": "6.5 Resolve Alert as ADMIN -> 200 OK",
+          "name": "6.6 Resolve Alert as ADMIN -> 200 OK",
           "request": {
             "method": "PUT",
             "header": [

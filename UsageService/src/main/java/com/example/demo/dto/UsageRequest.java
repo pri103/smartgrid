@@ -1,5 +1,6 @@
 package com.example.demo.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -11,11 +12,12 @@ public class UsageRequest {
     @Positive(message = "Meter ID must be positive")
     private Long meterId;
 
+    @JsonAlias("kwh")
     @NotNull(message = "Consumption cannot be null")
     @PositiveOrZero(message = "Consumption must be greater than or equal to 0")
     private Double consumption;
 
-    @Positive(message = "Voltage must be greater than zero")
+    @PositiveOrZero(message = "Voltage must be greater than or equal to 0")
     private Double voltage;
 
     private LocalDateTime timestamp;

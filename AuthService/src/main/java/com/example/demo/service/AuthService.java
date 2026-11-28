@@ -51,16 +51,7 @@ public class AuthService {
         );
 
         User saved = userRepository.save(user);
-        String token = jwtUtil.generateToken(saved.getId(), saved.getUsername(), saved.getRole().name());
-
-        return new AuthResponse(
-                token,
-                saved.getId(),
-                saved.getUsername(),
-                saved.getEmail(),
-                saved.getRole(),
-                "User registered successfully"
-        );
+        return issueTokens(saved, "User registered successfully");
     }
 
     @Transactional(readOnly = true)
@@ -72,16 +63,40 @@ public class AuthService {
             throw new UnauthorizedException("Invalid username or password");
         }
 
-        String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole().name());
+        return issueTokens(user, "Login successful");
+    }
 
-        return new AuthResponse(
+    @Transactional(readOnly = true)
+    public AuthResponse refresh(String refreshToken) {
+        if (refreshToken == null || !jwtUtil.isRefreshToken(refreshToken)) {
+            throw new UnauthorizedException("Invalid or expired refresh token");
+        }
+
+        String username = jwtUtil.extractUsername(refreshToken);
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UnauthorizedException("Invalid or expired refresh token"));
+
+        Long tokenUserId = jwtUtil.extractUserId(refreshToken);
+        if (tokenUserId != null && !tokenUserId.equals(user.getId())) {
+            throw new UnauthorizedException("Invalid or expired refresh token");
+        }
+
+        return issueTokens(user, "Token refreshed");
+    }
+
+    private AuthResponse issueTokens(User user, String message) {
+        String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole().name());
+        String refreshToken = jwtUtil.generateRefreshToken(user.getId(), user.getUsername(), user.getRole().name());
+        AuthResponse response = new AuthResponse(
                 token,
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getRole(),
-                "Login successful"
+                message
         );
+        response.setRefreshToken(refreshToken);
+        return response;
     }
 
     @Transactional(readOnly = true)

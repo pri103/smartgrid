@@ -67,6 +67,19 @@ public class Meter {
         this.installedDate = LocalDate.now();
     }
 
+    @PrePersist
+    protected void onCreate() {
+        if (this.status == null || this.status.isBlank()) {
+            this.status = "ACTIVE";
+        }
+        if (this.threshold == null || this.threshold <= 0) {
+            this.threshold = 50.0;
+        }
+        if (this.installedDate == null) {
+            this.installedDate = LocalDate.now();
+        }
+    }
+
     public Long getMeterId() { return meterId; }
     public void setMeterId(Long meterId) { this.meterId = meterId; }
     public Long getUserId() { return userId; }

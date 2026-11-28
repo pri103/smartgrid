@@ -1,11 +1,15 @@
 package com.example.demo.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.time.LocalDateTime;
 
 public class MeterReadingDto {
     private Long id;
     private Long meterId;
     private LocalDateTime timestamp;
+    @JsonAlias("kwh")
     private Double consumption;
 
     public MeterReadingDto() {
@@ -26,4 +30,7 @@ public class MeterReadingDto {
     public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
     public Double getConsumption() { return consumption; }
     public void setConsumption(Double consumption) { this.consumption = consumption; }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public Double getKwh() { return consumption; }
 }

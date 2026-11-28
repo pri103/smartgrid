@@ -1,12 +1,22 @@
 package com.example.demo.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.time.LocalDate;
 
 public class MeterDto {
+    @JsonAlias("id")
     private Long meterId;
+
+    @JsonAlias("meterCode")
     private String meterNumber;
+
     private String location;
+
+    @JsonAlias("customerName")
     private String owner;
+
     private String status;
     private Double threshold;
     private Long userId;
@@ -32,12 +42,25 @@ public class MeterDto {
 
     public Long getMeterId() { return meterId; }
     public void setMeterId(Long meterId) { this.meterId = meterId; }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public Long getId() { return meterId; }
+
     public String getMeterNumber() { return meterNumber; }
     public void setMeterNumber(String meterNumber) { this.meterNumber = meterNumber; }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public String getMeterCode() { return meterNumber; }
+
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
+
     public String getOwner() { return owner; }
     public void setOwner(String owner) { this.owner = owner; }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public String getCustomerName() { return owner; }
+
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public Double getThreshold() { return threshold; }

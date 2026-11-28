@@ -1,0 +1,21 @@
+description: Returns 404 Not Found JSON when meter does not exist
+name: should_return_404_when_meter_missing
+request:
+  method: GET
+  url: /meters/999
+response:
+  status: 404
+  headers:
+    Content-Type: application/json
+  body:
+    status: 404
+    error: Not Found
+    message: "Meter not found with id: 999"
+    path: /meters/999
+  matchers:
+    body:
+      - path: $.status
+        type: by_equality
+      - path: $.message
+        type: by_regex
+        value: ".*Meter not found with id: 999.*"

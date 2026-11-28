@@ -5,11 +5,16 @@ import java.time.LocalDateTime;
 public class AlertDto {
     private Long id;
     private Long meterId;
+    private Long usageId;
+    private String type;
+    private String severity;
     private Double threshold;
     private Double actualConsumption;
     private String message;
     private String status;
     private LocalDateTime createdAt;
+    private String resolutionNotes;
+    private LocalDateTime resolvedAt;
 
     public AlertDto() {
     }
@@ -38,6 +43,30 @@ public class AlertDto {
 
     public void setMeterId(Long meterId) {
         this.meterId = meterId;
+    }
+
+    public Long getUsageId() {
+        return usageId;
+    }
+
+    public void setUsageId(Long usageId) {
+        this.usageId = usageId;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getSeverity() {
+        return severity;
+    }
+
+    public void setSeverity(String severity) {
+        this.severity = severity;
     }
 
     public Double getThreshold() {
@@ -78,5 +107,21 @@ public class AlertDto {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getResolutionNotes() {
+        return resolutionNotes;
+    }
+
+    public void setResolutionNotes(String resolutionNotes) {
+        this.resolutionNotes = resolutionNotes;
+    }
+
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public void setResolvedAt(LocalDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
     }
 }
