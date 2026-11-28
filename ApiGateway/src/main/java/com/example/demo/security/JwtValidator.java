@@ -33,6 +33,13 @@ public class JwtValidator {
         return getClaims(token).getSubject();
     }
 
+    public Long extractUserId(String token) {
+        Object userIdObj = getClaims(token).get("userId");
+        if (userIdObj == null) return null;
+        if (userIdObj instanceof Number) return ((Number) userIdObj).longValue();
+        return Long.valueOf(userIdObj.toString());
+    }
+
     public String extractRole(String token) {
         return getClaims(token).get("role", String.class);
     }

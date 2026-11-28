@@ -1,0 +1,41 @@
+.cute-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cute-meters__top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cute-meters__filters-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.cute-meters__search-input {
+  flex: 1;
+  min-width: 260px;
+}
+
+.cute-meters__filter-select {
+  width: 180px;
+}
+
+.cute-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.cute-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

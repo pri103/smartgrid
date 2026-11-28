@@ -4,7 +4,7 @@ import java.util.List;
 
 public class UsageResponse {
 
-    private String meterId;
+    private Long meterId;
     private String period;
     private int totalReadings;
     private double totalConsumption;
@@ -16,7 +16,7 @@ public class UsageResponse {
     public UsageResponse() {
     }
 
-    public UsageResponse(String meterId, String period, int totalReadings, double totalConsumption,
+    public UsageResponse(Long meterId, String period, int totalReadings, double totalConsumption,
                          double averageConsumption, double maxConsumption, double minConsumption,
                          List<MeterReadingDto> readings) {
         this.meterId = meterId;
@@ -29,11 +29,11 @@ public class UsageResponse {
         this.readings = readings;
     }
 
-    public String getMeterId() {
+    public Long getMeterId() {
         return meterId;
     }
 
-    public void setMeterId(String meterId) {
+    public void setMeterId(Long meterId) {
         this.meterId = meterId;
     }
 

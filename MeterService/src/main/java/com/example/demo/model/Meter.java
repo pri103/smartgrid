@@ -1,6 +1,10 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "meters")
@@ -8,9 +12,10 @@ public class Meter {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "meter_id")
+    private Long meterId;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "meter_number", nullable = false, unique = true)
     private String meterNumber;
 
     @Column(nullable = false)
@@ -22,6 +27,16 @@ public class Meter {
     @Column(nullable = false)
     private String status = "ACTIVE";
 
+    @Column(nullable = false)
+    private Double threshold = 50.0;
+
+    @Column(name = "user_id")
+    private Long userId;
+
+    @OneToMany(mappedBy = "meter", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<MeterReading> readings = new ArrayList<>();
+
     public Meter() {
     }
 
@@ -30,45 +45,36 @@ public class Meter {
         this.location = location;
         this.owner = owner;
         this.status = (status != null && !status.isBlank()) ? status : "ACTIVE";
+        this.threshold = 50.0;
     }
 
-    public Long getId() {
-        return id;
+    public Meter(String meterNumber, String location, String owner, String status, Double threshold) {
+        this(meterNumber, location, owner, status, threshold, null);
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getMeterNumber() {
-        return meterNumber;
-    }
-
-    public void setMeterNumber(String meterNumber) {
+    public Meter(String meterNumber, String location, String owner, String status, Double threshold, Long userId) {
         this.meterNumber = meterNumber;
-    }
-
-    public String getLocation() {
-        return location;
-    }
-
-    public void setLocation(String location) {
         this.location = location;
-    }
-
-    public String getOwner() {
-        return owner;
-    }
-
-    public void setOwner(String owner) {
         this.owner = owner;
+        this.status = (status != null && !status.isBlank()) ? status : "ACTIVE";
+        this.threshold = (threshold != null && threshold > 0) ? threshold : 50.0;
+        this.userId = userId;
     }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    public Long getMeterId() { return meterId; }
+    public void setMeterId(Long meterId) { this.meterId = meterId; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
+    public String getMeterNumber() { return meterNumber; }
+    public void setMeterNumber(String meterNumber) { this.meterNumber = meterNumber; }
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
+    public String getOwner() { return owner; }
+    public void setOwner(String owner) { this.owner = owner; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public Double getThreshold() { return threshold; }
+    public void setThreshold(Double threshold) { this.threshold = threshold; }
+    public List<MeterReading> getReadings() { return readings; }
+    public void setReadings(List<MeterReading> readings) { this.readings = readings; }
 }

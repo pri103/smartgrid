@@ -5,14 +5,14 @@ import java.time.LocalDateTime;
 public class MeterReadingDto {
 
     private Long id;
-    private String meterId;
+    private Long meterId;
     private LocalDateTime timestamp;
     private Double consumption;
 
     public MeterReadingDto() {
     }
 
-    public MeterReadingDto(Long id, String meterId, LocalDateTime timestamp, Double consumption) {
+    public MeterReadingDto(Long id, Long meterId, LocalDateTime timestamp, Double consumption) {
         this.id = id;
         this.meterId = meterId;
         this.timestamp = timestamp;
@@ -27,11 +27,11 @@ public class MeterReadingDto {
         this.id = id;
     }
 
-    public String getMeterId() {
+    public Long getMeterId() {
         return meterId;
     }
 
-    public void setMeterId(String meterId) {
+    public void setMeterId(Long meterId) {
         this.meterId = meterId;
     }
 

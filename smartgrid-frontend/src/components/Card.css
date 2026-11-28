@@ -1,0 +1,63 @@
+.cute-card-box {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.cute-card-box--hoverable:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: #EBD9E5;
+}
+
+.cute-card-box__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cute-card-box__title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cute-card-box__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--lavender-light);
+  color: #5A3D8A;
+}
+
+.cute-card-box__title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.cute-card-box__subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.cute-card-box__badge {
+  margin-left: 6px;
+}
+
+.cute-card-box__body {
+  position: relative;
+}

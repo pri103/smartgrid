@@ -1,0 +1,54 @@
+.cute-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px;
+  color: var(--text-muted);
+}
+
+.cute-loader__sparkle-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lavender-light), var(--bg-card));
+  border: 2px dashed var(--primary-pink);
+  animation: cutePulseSpin 2.5s ease-in-out infinite;
+}
+
+.cute-loader__icon {
+  color: #8C4FA8;
+  animation: cuteFloat 1.5s ease-in-out infinite alternate;
+}
+
+.cute-loader__text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cute-loader--sm .cute-loader__sparkle-ring {
+  width: 36px;
+  height: 36px;
+}
+
+.cute-loader--lg .cute-loader__sparkle-ring {
+  width: 68px;
+  height: 68px;
+}
+
+@keyframes cutePulseSpin {
+  0% { transform: rotate(0deg) scale(0.95); }
+  50% { transform: rotate(180deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(0.95); }
+}
+
+@keyframes cuteFloat {
+  from { transform: translateY(-2px); }
+  to { transform: translateY(2px); }
+}

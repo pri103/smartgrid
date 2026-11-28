@@ -11,28 +11,34 @@ public class Alert {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String meterId;
+    @Column(name = "meter_id", nullable = false)
+    private Long meterId;
 
     @Column(nullable = false)
     private Double threshold;
 
-    @Column(nullable = false)
+    @Column(name = "actual_consumption", nullable = false)
     private Double actualConsumption;
 
     @Column(nullable = false)
     private String message;
 
     @Column(nullable = false)
-    private String status = "OPEN";
+    private String status = "OPEN"; // OPEN, ACKNOWLEDGED, RESOLVED
 
-    @Column(nullable = false)
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "resolution_notes", length = 1000)
+    private String resolutionNotes;
+
+    @Column(name = "resolved_at")
+    private LocalDateTime resolvedAt;
 
     public Alert() {
     }
 
-    public Alert(String meterId, Double threshold, Double actualConsumption, String message, String status) {
+    public Alert(Long meterId, Double threshold, Double actualConsumption, String message, String status) {
         this.meterId = meterId;
         this.threshold = threshold;
         this.actualConsumption = actualConsumption;
@@ -49,11 +55,11 @@ public class Alert {
         this.id = id;
     }
 
-    public String getMeterId() {
+    public Long getMeterId() {
         return meterId;
     }
 
-    public void setMeterId(String meterId) {
+    public void setMeterId(Long meterId) {
         this.meterId = meterId;
     }
 
@@ -95,5 +101,21 @@ public class Alert {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getResolutionNotes() {
+        return resolutionNotes;
+    }
+
+    public void setResolutionNotes(String resolutionNotes) {
+        this.resolutionNotes = resolutionNotes;
+    }
+
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public void setResolvedAt(LocalDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
     }
 }

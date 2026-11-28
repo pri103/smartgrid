@@ -1,637 +1,344 @@
 {
   "info": {
     "_postman_id": "gridpulse-smartgrid-review-1",
-    "name": "PS041: Smart Grid - Review 1 Demo Collection",
-    "description": "GridPulse Energy Analytics - Enterprise Smart Grid Energy Telemetry & Anomaly Monitoring System. College Review 1 Demonstration Collection.",
+    "name": "PS041: Smart Grid - Complete Demo Collection",
+    "description": "GridPulse Energy Analytics - Complete demo flow: Eureka, Auth (USER/ADMIN/FACILITY_MANAGER), Meter CRUD, Usage logging + threshold breach alert, Time-range & aggregate reports, Threshold config, Actuator, and Load Balancing.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "gateway_url",
-      "value": "http://localhost:8000",
-      "type": "string"
-    },
-    {
-      "key": "eureka_url",
-      "value": "http://localhost:9000",
-      "type": "string"
-    },
-    {
-      "key": "user_token",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "admin_token",
-      "value": "",
-      "type": "string"
-    }
+    { "key": "gateway_url", "value": "http://localhost:8000", "type": "string" },
+    { "key": "eureka_url", "value": "http://localhost:9000", "type": "string" },
+    { "key": "user_token", "value": "", "type": "string" },
+    { "key": "admin_token", "value": "", "type": "string" },
+    { "key": "manager_token", "value": "", "type": "string" },
+    { "key": "created_meter_id", "value": "1", "type": "string" },
+    { "key": "created_alert_id", "value": "1", "type": "string" }
   ],
   "item": [
     {
-      "name": "1. Service Discovery (Eureka)",
+      "name": "1. Service Discovery & Health",
       "item": [
         {
-          "name": "1.1 Check Eureka Dashboard UI",
+          "name": "1.1 Eureka Registered Apps JSON",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{eureka_url}}",
-              "host": [
-                "{{eureka_url}}"
-              ]
-            },
-            "description": "Opens Eureka Discovery Server dashboard displaying all 5 registered microservices (UP_5_)."
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{eureka_url}}/eureka/apps"
           }
         },
         {
-          "name": "1.2 Get Registered Applications JSON",
+          "name": "1.2 Gateway Actuator Health",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{eureka_url}}/eureka/apps",
-              "host": [
-                "{{eureka_url}}"
-              ],
-              "path": [
-                "eureka",
-                "apps"
-              ]
-            },
-            "description": "Fetches machine-readable list of instances registered in Eureka (AUTH-SERVICE, METER-SERVICE, USAGE-SERVICE, ALERT-SERVICE, API-GATEWAY)."
+            "url": "{{gateway_url}}/actuator/health"
+          }
+        },
+        {
+          "name": "1.3 Load Balancing Check (Meter Instance Info)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{user_token}}" }],
+            "url": "{{gateway_url}}/meters/instance-info",
+            "description": "Run two MeterService instances (e.g. 8082 and 8092) and send repeatedly to observe port alternation."
           }
         }
       ]
     },
     {
-      "name": "2. Authentication (Auth Service via Gateway)",
+      "name": "2. Authentication & Roles (Auth Service)",
       "item": [
         {
-          "name": "2.1 Register Standard User (ROLE: USER)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var jsonData = pm.response.json();",
-                  "if (jsonData.token) {",
-                  "    pm.collectionVariables.set('user_token', jsonData.token);",
-                  "    console.log('Saved user_token: ' + jsonData.token);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
+          "name": "2.1 Register USER -> 201 Created",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('user_token', j.token);"] }
+          }],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"student_user\",\n  \"email\": \"student@gridpulse.edu\",\n  \"password\": \"password123\",\n  \"role\": \"USER\"\n}"
-            },
-            "url": {
-              "raw": "{{gateway_url}}/auth/register",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
-            },
-            "description": "Registers a new consumer/operator with role USER. Passwords stored using BCrypt."
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"demo_user1\",\n  \"email\": \"demo_user1@gridpulse.edu\",\n  \"password\": \"password123\",\n  \"role\": \"USER\"\n}" },
+            "url": "{{gateway_url}}/auth/register"
           }
         },
         {
-          "name": "2.2 Register Administrator (ROLE: ADMIN)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var jsonData = pm.response.json();",
-                  "if (jsonData.token) {",
-                  "    pm.collectionVariables.set('admin_token', jsonData.token);",
-                  "    console.log('Saved admin_token: ' + jsonData.token);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
+          "name": "2.2 Register ADMIN -> 201 Created",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('admin_token', j.token);"] }
+          }],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"faculty_admin\",\n  \"email\": \"faculty@gridpulse.edu\",\n  \"password\": \"admin123\",\n  \"role\": \"ADMIN\"\n}"
-            },
-            "url": {
-              "raw": "{{gateway_url}}/auth/register",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
-            },
-            "description": "Registers an enterprise system administrator with role ADMIN."
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"demo_admin1\",\n  \"email\": \"demo_admin1@gridpulse.edu\",\n  \"password\": \"admin123\",\n  \"role\": \"ADMIN\"\n}" },
+            "url": "{{gateway_url}}/auth/register"
           }
         },
         {
-          "name": "2.3 Login as Standard User",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var jsonData = pm.response.json();",
-                  "if (jsonData.token) {",
-                  "    pm.collectionVariables.set('user_token', jsonData.token);",
-                  "    console.log('Updated user_token: ' + jsonData.token);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
+          "name": "2.3 Login as Seeded USER (student_user)",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('user_token', j.token);"] }
+          }],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"student_user\",\n  \"password\": \"password123\"\n}"
-            },
-            "url": {
-              "raw": "{{gateway_url}}/auth/login",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            },
-            "description": "Authenticates user against PostgreSQL users table, verifies BCrypt hash, issues signed HMAC-SHA512 JWT."
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"student_user\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{gateway_url}}/auth/login"
           }
         },
         {
-          "name": "2.4 Login as Admin",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var jsonData = pm.response.json();",
-                  "if (jsonData.token) {",
-                  "    pm.collectionVariables.set('admin_token', jsonData.token);",
-                  "    console.log('Updated admin_token: ' + jsonData.token);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
+          "name": "2.4 Login as Seeded ADMIN (faculty_admin)",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('admin_token', j.token);"] }
+          }],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"faculty_admin\",\n  \"password\": \"admin123\"\n}"
-            },
-            "url": {
-              "raw": "{{gateway_url}}/auth/login",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            },
-            "description": "Authenticates admin and returns JWT with role ADMIN claim."
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"faculty_admin\",\n  \"password\": \"admin123\"\n}" },
+            "url": "{{gateway_url}}/auth/login"
+          }
+        },
+        {
+          "name": "2.5 Login as Seeded FACILITY_MANAGER (facility_mgr)",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.token) pm.collectionVariables.set('manager_token', j.token);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"facility_mgr\",\n  \"password\": \"manager123\"\n}" },
+            "url": "{{gateway_url}}/auth/login"
+          }
+        },
+        {
+          "name": "2.6 Duplicate Register -> 409 Conflict",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"faculty_admin\",\n  \"email\": \"faculty@gridpulse.edu\",\n  \"password\": \"admin123\",\n  \"role\": \"ADMIN\"\n}" },
+            "url": "{{gateway_url}}/auth/register"
           }
         }
       ]
     },
     {
-      "name": "3. Gateway Security & RBAC Enforcement",
+      "name": "3. Gateway Security & RBAC",
       "item": [
         {
-          "name": "3.1 Missing Token -> Expect 401 Unauthorized",
+          "name": "3.1 Missing Token -> 401 Unauthorized",
+          "request": { "method": "GET", "url": "{{gateway_url}}/meters" }
+        },
+        {
+          "name": "3.2 Invalid Token -> 401 Unauthorized",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{gateway_url}}/meters",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "meters"
-              ]
-            },
-            "description": "Demonstrates security filter: Accessing protected /meters endpoint without Authorization header returns 401 Unauthorized."
+            "header": [{ "key": "Authorization", "value": "Bearer invalid_jwt_token" }],
+            "url": "{{gateway_url}}/meters"
           }
         },
         {
-          "name": "3.2 Invalid Token -> Expect 401 Unauthorized",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer this_is_a_tampered_invalid_token"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway_url}}/meters",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "meters"
-              ]
-            },
-            "description": "Demonstrates JWT signature verification: Cryptographically invalid token returns 401 Unauthorized."
-          }
-        },
-        {
-          "name": "3.3 Role Violation: USER creates Meter -> Expect 403 Forbidden",
+          "name": "3.3 USER creates Meter -> 403 Forbidden",
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{user_token}}" }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"meterNumber\": \"M900\",\n  \"location\": \"Unauthorized Area\",\n  \"owner\": \"Hacker\",\n  \"status\": \"ACTIVE\"\n}"
-            },
-            "url": {
-              "raw": "{{gateway_url}}/meters",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "meters"
-              ]
-            },
-            "description": "Demonstrates Role-Based Access Control: Regular USER token attempting to register a meter gets rejected with 403 Forbidden."
-          }
-        },
-        {
-          "name": "3.4 Role Permitted: ADMIN creates Meter -> Expect 201 Created",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{admin_token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"meterNumber\": \"M601\",\n  \"location\": \"Regional Substation Gamma\",\n  \"owner\": \"GridPulse Operations\",\n  \"status\": \"ACTIVE\"\n}"
-            },
-            "url": {
-              "raw": "{{gateway_url}}/meters",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "meters"
-              ]
-            },
-            "description": "Demonstrates Admin authorization: ADMIN token successfully registers a new smart meter (201 Created)."
-          }
-        },
-        {
-          "name": "3.5 Authorized Read: Get All Meters -> Expect 200 OK",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway_url}}/meters",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "meters"
-              ]
-            },
-            "description": "Demonstrates authorized read: Valid token (USER or ADMIN) can list smart meters."
+            "body": { "mode": "raw", "raw": "{\n  \"meterNumber\": \"M900\",\n  \"location\": \"Blocked Sector\",\n  \"owner\": \"User\",\n  \"threshold\": 50.0\n}" },
+            "url": "{{gateway_url}}/meters"
           }
         }
       ]
     },
     {
-      "name": "4. Smart Meter Telemetry (Meter Service)",
+      "name": "4. Meter CRUD (Meter Service)",
       "item": [
         {
-          "name": "4.1 Ingest Telemetry Reading (Meter 1)",
+          "name": "4.1 ADMIN Registers Meter -> 201 Created",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["var j = pm.response.json(); if (j.meterId) pm.collectionVariables.set('created_meter_id', j.meterId);"] }
+          }],
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"consumption\": 48.75,\n  \"voltage\": 230.5,\n  \"current\": 12.4,\n  \"powerFactor\": 0.95\n}"
-            },
-            "url": {
-              "raw": "{{gateway_url}}/meters/1/readings",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "meters",
-                "1",
-                "readings"
-              ]
-            },
-            "description": "Records real-time energy telemetry (consumption in kWh, voltage, current, power factor) into PostgreSQL meter_readings table."
+            "body": { "mode": "raw", "raw": "{\n  \"meterNumber\": \"M601\",\n  \"location\": \"Substation Gamma\",\n  \"owner\": \"GridPulse Ops\",\n  \"status\": \"ACTIVE\",\n  \"threshold\": 50.0,\n  \"userId\": 3\n}" },
+            "url": "{{gateway_url}}/meters"
           }
         },
         {
-          "name": "4.2 Get Readings for Meter 1",
+          "name": "4.2 Get All Meters -> 200 OK",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway_url}}/meters/1/readings",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "meters",
-                "1",
-                "readings"
-              ]
-            },
-            "description": "Returns time-series telemetry data recorded for smart meter ID 1."
-          }
-        }
-      ]
-    },
-    {
-      "name": "5. Usage Analytics (OpenFeign Communication)",
-      "item": [
-        {
-          "name": "5.1 Daily Aggregated Consumption",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway_url}}/usage/1/daily",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "usage",
-                "1",
-                "daily"
-              ]
-            },
-            "description": "UsageService calls MeterService via OpenFeign over Eureka, computing daily total and peak consumption."
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/meters"
           }
         },
         {
-          "name": "5.2 Weekly Aggregated Consumption",
+          "name": "4.3 Get Meter By ID -> 200 OK",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway_url}}/usage/1/weekly",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "usage",
-                "1",
-                "weekly"
-              ]
-            },
-            "description": "Computes 7-day rolling window analytics via OpenFeign inter-service communication."
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/meters/{{created_meter_id}}"
           }
         },
         {
-          "name": "5.3 Monthly Aggregated Consumption",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway_url}}/usage/1/monthly",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "usage",
-                "1",
-                "monthly"
-              ]
-            },
-            "description": "Computes 30-day aggregate consumption and cost projection."
-          }
-        },
-        {
-          "name": "5.4 Comprehensive Usage Summary",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway_url}}/usage/1/summary",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "usage",
-                "1",
-                "summary"
-              ]
-            },
-            "description": "Provides full analytical rollup: reading count, total kWh, average kWh, peak kWh, and estimated grid cost."
-          }
-        }
-      ]
-    },
-    {
-      "name": "6. Anomaly Alerts (Alert Service)",
-      "item": [
-        {
-          "name": "6.1 Report Anomaly / Threshold Breach",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"meterId\": 1,\n  \"threshold\": 45.00,\n  \"actualConsumption\": 78.50,\n  \"message\": \"Critical Overload: Meter 1 exceeded safety threshold of 45.0 kWh!\"\n}"
-            },
-            "url": {
-              "raw": "{{gateway_url}}/alerts",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "alerts"
-              ]
-            },
-            "description": "Creates an OPEN anomaly alert in PostgreSQL alerts table when power consumption breaches threshold."
-          }
-        },
-        {
-          "name": "6.2 List All System Alerts",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway_url}}/alerts",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "alerts"
-              ]
-            },
-            "description": "Retrieves all anomaly alerts across all registered smart meters."
-          }
-        },
-        {
-          "name": "6.3 Resolve Alert as USER -> Expect 403 Forbidden",
+          "name": "4.4 Update Meter -> 200 OK",
           "request": {
             "method": "PUT",
             "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{user_token}}"
-              }
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
             ],
-            "url": {
-              "raw": "{{gateway_url}}/alerts/1/resolve",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "alerts",
-                "1",
-                "resolve"
-              ]
-            },
-            "description": "Demonstrates security policy: Only ADMIN can resolve system anomaly alerts. USER token is rejected with 403 Forbidden."
+            "body": { "mode": "raw", "raw": "{\n  \"location\": \"Substation Gamma - Bay 2\",\n  \"threshold\": 45.0\n}" },
+            "url": "{{gateway_url}}/meters/{{created_meter_id}}"
           }
         },
         {
-          "name": "6.4 Resolve Alert as ADMIN -> Expect 200 OK",
+          "name": "4.5 Deactivate Meter -> 200 OK",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"INACTIVE\"\n}" },
+            "url": "{{gateway_url}}/meters/{{created_meter_id}}/status"
+          }
+        },
+        {
+          "name": "4.6 Delete Meter -> 204 No Content",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/meters/{{created_meter_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Usage Logging & Reports (Usage Service)",
+      "item": [
+        {
+          "name": "5.1 Post Normal Usage Reading -> 201 Created",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"meterId\": 1,\n  \"consumption\": 32.5\n}" },
+            "url": "{{gateway_url}}/usage"
+          }
+        },
+        {
+          "name": "5.2 Post High Usage (Breach Triggers Alert!) -> 201 Created",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"meterId\": 1,\n  \"consumption\": 88.4\n}" },
+            "url": "{{gateway_url}}/usage"
+          }
+        },
+        {
+          "name": "5.3 Post Usage for Invalid Meter -> 404 Not Found",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"meterId\": 9999,\n  \"consumption\": 20.0\n}" },
+            "url": "{{gateway_url}}/usage"
+          }
+        },
+        {
+          "name": "5.4 Time-Range Query -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/usage/1?from=2025-01-01T00:00:00&to=2027-01-01T00:00:00"
+          }
+        },
+        {
+          "name": "5.5 Daily Usage Report -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/usage/1/daily"
+          }
+        },
+        {
+          "name": "5.6 Usage Summary Report -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/usage/1/summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Alerts & Threshold Config (Alert Service)",
+      "item": [
+        {
+          "name": "6.1 List Alerts for Meter 1 -> 200 OK",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["var arr = pm.response.json(); if (Array.isArray(arr) && arr.length > 0) pm.collectionVariables.set('created_alert_id', arr[0].id);"] }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{gateway_url}}/alerts/meter/1"
+          }
+        },
+        {
+          "name": "6.2 Configure Threshold (FACILITY_MANAGER) -> 200 OK",
           "request": {
             "method": "PUT",
             "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{admin_token}}"
-              }
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{manager_token}}" }
             ],
-            "url": {
-              "raw": "{{gateway_url}}/alerts/1/resolve",
-              "host": [
-                "{{gateway_url}}"
-              ],
-              "path": [
-                "alerts",
-                "1",
-                "resolve"
-              ]
-            },
-            "description": "Demonstrates alert resolution: ADMIN changes status to RESOLVED."
+            "body": { "mode": "raw", "raw": "{\n  \"maxConsumptionKwh\": 65.0\n}" },
+            "url": "{{gateway_url}}/alerts/thresholds/1"
+          }
+        },
+        {
+          "name": "6.3 Get Threshold Config for Meter 1 -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{user_token}}" }],
+            "url": "{{gateway_url}}/alerts/thresholds/1"
+          }
+        },
+        {
+          "name": "6.4 Resolve Alert as USER -> 403 Forbidden",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{user_token}}" }],
+            "url": "{{gateway_url}}/alerts/{{created_alert_id}}/resolve"
+          }
+        },
+        {
+          "name": "6.5 Resolve Alert as ADMIN -> 200 OK",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"resolutionNotes\": \"Load balanced across secondary feeder\"\n}" },
+            "url": "{{gateway_url}}/alerts/{{created_alert_id}}/resolve"
           }
         }
       ]

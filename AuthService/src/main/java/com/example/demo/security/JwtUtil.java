@@ -24,17 +24,29 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(String username, String role) {
+    public String generateToken(Long userId, String username, String role) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
                 .subject(username)
+                .claim("userId", userId)
                 .claim("role", role)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(getSigningKey())
                 .compact();
+    }
+
+    public String generateToken(String username, String role) {
+        return generateToken(null, username, role);
+    }
+
+    public Long extractUserId(String token) {
+        Object userIdObj = getClaims(token).get("userId");
+        if (userIdObj == null) return null;
+        if (userIdObj instanceof Number) return ((Number) userIdObj).longValue();
+        return Long.valueOf(userIdObj.toString());
     }
 
     public String extractUsername(String token) {

@@ -1,0 +1,30 @@
+.cute-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-app);
+}
+
+.cute-layout__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Prevents overflow with flex charts */
+  overflow-x: hidden;
+}
+
+.cute-layout__content {
+  flex: 1;
+  padding: 32px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .cute-layout {
+    flex-direction: column;
+  }
+  .cute-layout__content {
+    padding: 20px 16px;
+  }
+}

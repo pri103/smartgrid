@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -11,8 +12,19 @@ public class MeterReading {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String meterId;
+    @Column(name = "meter_id", nullable = false)
+    private Long meterId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "meter_id",
+            referencedColumnName = "meter_id",
+            insertable = false,
+            updatable = false,
+            foreignKey = @ForeignKey(name = "fk_meter_readings_meter")
+    )
+    @JsonIgnore
+    private Meter meter;
 
     @Column(nullable = false)
     private LocalDateTime timestamp;
@@ -23,7 +35,7 @@ public class MeterReading {
     public MeterReading() {
     }
 
-    public MeterReading(String meterId, LocalDateTime timestamp, Double consumption) {
+    public MeterReading(Long meterId, LocalDateTime timestamp, Double consumption) {
         this.meterId = meterId;
         this.timestamp = (timestamp != null) ? timestamp : LocalDateTime.now();
         this.consumption = consumption;
@@ -37,12 +49,20 @@ public class MeterReading {
         this.id = id;
     }
 
-    public String getMeterId() {
+    public Long getMeterId() {
         return meterId;
     }
 
-    public void setMeterId(String meterId) {
+    public void setMeterId(Long meterId) {
         this.meterId = meterId;
+    }
+
+    public Meter getMeter() {
+        return meter;
+    }
+
+    public void setMeter(Meter meter) {
+        this.meter = meter;
     }
 
     public LocalDateTime getTimestamp() {

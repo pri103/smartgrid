@@ -1,0 +1,122 @@
+.cute-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.cute-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Sizes */
+.cute-btn--sm {
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: 12px;
+}
+
+.cute-btn--md {
+  padding: 10px 20px;
+  font-size: 14px;
+  border-radius: 16px;
+}
+
+.cute-btn--lg {
+  padding: 13px 26px;
+  font-size: 16px;
+  border-radius: 20px;
+}
+
+/* Variants */
+.cute-btn--primary {
+  background: var(--primary-pink);
+  color: #382834;
+  box-shadow: 0 4px 14px rgba(255, 182, 213, 0.45);
+}
+
+.cute-btn--primary:hover:not(:disabled) {
+  background: var(--primary-pink-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(255, 182, 213, 0.6);
+}
+
+.cute-btn--secondary {
+  background: var(--lavender-light);
+  color: #432E66;
+  border-color: #E2D3FA;
+}
+
+.cute-btn--secondary:hover:not(:disabled) {
+  background: #E8D9FC;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(205, 180, 246, 0.4);
+}
+
+.cute-btn--mint {
+  background: var(--mint);
+  color: var(--mint-dark);
+  box-shadow: 0 4px 12px rgba(184, 240, 216, 0.45);
+}
+
+.cute-btn--mint:hover:not(:disabled) {
+  background: #A6ECCC;
+  transform: translateY(-2px);
+}
+
+.cute-btn--danger {
+  background: var(--coral-pink);
+  color: var(--coral-dark);
+  box-shadow: 0 4px 12px rgba(255, 180, 180, 0.45);
+}
+
+.cute-btn--danger:hover:not(:disabled) {
+  background: #FFA0A0;
+  transform: translateY(-2px);
+}
+
+.cute-btn--outline {
+  background: transparent;
+  color: var(--text-main);
+  border-color: var(--border-subtle);
+}
+
+.cute-btn--outline:hover:not(:disabled) {
+  background: var(--lavender-light);
+  border-color: var(--lavender);
+  color: #3B2A58;
+}
+
+.cute-btn--ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.cute-btn--ghost:hover:not(:disabled) {
+  background: rgba(255, 182, 213, 0.15);
+  color: var(--text-main);
+}
+
+/* Spinner */
+.cute-btn__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid rgba(0, 0, 0, 0.15);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: cuteSpin 0.7s linear infinite;
+}
+
+@keyframes cuteSpin {
+  to { transform: rotate(360deg); }
+}

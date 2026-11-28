@@ -1,0 +1,69 @@
+.cute-navbar {
+  height: 72px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(180, 150, 170, 0.04);
+}
+
+.cute-navbar__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cute-navbar__title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.1;
+}
+
+.cute-navbar__subtitle {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cute-navbar__right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cute-navbar__status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: #F1FDF7;
+  border: 1px solid #C4F2DD;
+  color: #1A6941;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cute-navbar__pulse-icon {
+  animation: pulseBeat 1.8s ease-in-out infinite;
+}
+
+.cute-navbar__green-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+@keyframes pulseBeat {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); color: #059669; }
+  100% { transform: scale(1); }
+}

@@ -1,0 +1,174 @@
+.cute-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cute-usage-tabs {
+  display: flex;
+  gap: 12px;
+  border-bottom: 2px solid var(--border-subtle);
+  padding-bottom: 12px;
+}
+
+.cute-usage-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.cute-usage-tab:hover {
+  background: #FFF0F6;
+  color: #8C2A58;
+}
+
+.cute-usage-tab--active {
+  background: linear-gradient(135deg, var(--primary-pink), #FFCDE2);
+  color: #381A2D;
+  border-color: #FFADC8;
+  box-shadow: 0 4px 12px rgba(255, 182, 213, 0.4);
+}
+
+.cute-usage-submit-wrapper {
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.cute-usage-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 8px 0;
+}
+
+.cute-usage-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.cute-usage-report-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cute-usage-filter-card {
+  padding: 18px 24px !important;
+}
+
+.cute-usage-filters {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.cute-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cute-filter-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.cute-filter-select {
+  padding: 8px 14px;
+  border: 1px solid #ECDDE7;
+  border-radius: var(--radius-sm);
+  background: #FDFAFC;
+  font-size: 13.5px;
+  color: var(--text-main);
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.cute-period-buttons {
+  display: flex;
+  background: #FDFAFC;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  gap: 4px;
+}
+
+.cute-period-btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.cute-period-btn--active {
+  background: var(--lavender-light);
+  color: #49286E;
+  box-shadow: 0 2px 6px rgba(205, 180, 246, 0.3);
+}
+
+.cute-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.cute-usage-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.cute-usage-stat-box {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cute-usage-stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cute-usage-stat-val {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.cute-usage-stat-val small {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.cute-usage-stat-sub {
+  font-size: 12px;
+  color: var(--text-light);
+}

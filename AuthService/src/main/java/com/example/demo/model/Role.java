@@ -2,5 +2,6 @@ package com.example.demo.model;
 
 public enum Role {
     USER,
-    ADMIN
+    ADMIN,
+    FACILITY_MANAGER
 }

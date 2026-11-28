@@ -1,0 +1,126 @@
+.cute-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cute-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 24px;
+}
+
+.cute-profile-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cute-profile-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cute-profile-big-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lavender), var(--primary-pink));
+  color: #3C1E4E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(205, 180, 246, 0.4);
+}
+
+.cute-profile-username {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.cute-profile-email {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.cute-profile-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cute-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #FDFAFC;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.cute-detail-row__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cute-detail-row__val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.cute-profile-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+.cute-arch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cute-arch-badge-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cute-microservices-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cute-ms-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #FDFAFC;
+  border: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+
+.cute-ms-item__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cute-ms-item__port {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 12px;
+}

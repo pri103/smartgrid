@@ -1,0 +1,64 @@
+.cute-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.cute-badge--sm {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.cute-badge--md {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.cute-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Status variants */
+.cute-badge--mint {
+  background: var(--status-normal-bg);
+  color: var(--status-normal-text);
+  border: 1px solid #C4F2DD;
+}
+
+.cute-badge--butter {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border: 1px solid #FBEFA8;
+}
+
+.cute-badge--coral {
+  background: var(--status-critical-bg);
+  color: var(--status-critical-text);
+  border: 1px solid #FFD0DA;
+}
+
+.cute-badge--lavender {
+  background: #F3ECFE;
+  color: #552B88;
+  border: 1px solid #E2D2FD;
+}
+
+.cute-badge--blue {
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+  border: 1px solid #CFE4FE;
+}
+
+.cute-badge--pink {
+  background: #FFF0F5;
+  color: #9C2555;
+  border: 1px solid #FCD4E3;
+}

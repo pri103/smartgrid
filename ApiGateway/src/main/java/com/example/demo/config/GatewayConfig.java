@@ -1,5 +1,6 @@
 package com.example.demo.config;
 
+import org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions;
 import org.springframework.cloud.gateway.server.mvc.filter.LoadBalancerFilterFunctions;
 import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions;
 import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions;
@@ -28,6 +29,26 @@ public class GatewayConfig {
                 .build())
             .and(GatewayRouterFunctions.route("alert_route")
                 .route(RequestPredicates.path("/alerts/**"), HandlerFunctions.http())
+                .filter(LoadBalancerFilterFunctions.lb("ALERT-SERVICE"))
+                .build())
+            .and(GatewayRouterFunctions.route("auth_docs_route")
+                .route(RequestPredicates.path("/v3/api-docs/auth"), HandlerFunctions.http())
+                .before(BeforeFilterFunctions.setPath("/v3/api-docs"))
+                .filter(LoadBalancerFilterFunctions.lb("AUTH-SERVICE"))
+                .build())
+            .and(GatewayRouterFunctions.route("meter_docs_route")
+                .route(RequestPredicates.path("/v3/api-docs/meters"), HandlerFunctions.http())
+                .before(BeforeFilterFunctions.setPath("/v3/api-docs"))
+                .filter(LoadBalancerFilterFunctions.lb("METER-SERVICE"))
+                .build())
+            .and(GatewayRouterFunctions.route("usage_docs_route")
+                .route(RequestPredicates.path("/v3/api-docs/usage"), HandlerFunctions.http())
+                .before(BeforeFilterFunctions.setPath("/v3/api-docs"))
+                .filter(LoadBalancerFilterFunctions.lb("USAGE-SERVICE"))
+                .build())
+            .and(GatewayRouterFunctions.route("alert_docs_route")
+                .route(RequestPredicates.path("/v3/api-docs/alerts"), HandlerFunctions.http())
+                .before(BeforeFilterFunctions.setPath("/v3/api-docs"))
                 .filter(LoadBalancerFilterFunctions.lb("ALERT-SERVICE"))
                 .build());
     }

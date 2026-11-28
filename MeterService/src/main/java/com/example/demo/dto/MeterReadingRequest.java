@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 public class MeterReadingRequest {
 
-    private String meterId; // Optional in body if passed in URL path
+    private Long meterId; // Optional in body if passed in URL path
 
     private LocalDateTime timestamp; // Defaults to now if null
 
@@ -17,17 +17,17 @@ public class MeterReadingRequest {
     public MeterReadingRequest() {
     }
 
-    public MeterReadingRequest(String meterId, LocalDateTime timestamp, Double consumption) {
+    public MeterReadingRequest(Long meterId, LocalDateTime timestamp, Double consumption) {
         this.meterId = meterId;
         this.timestamp = timestamp;
         this.consumption = consumption;
     }
 
-    public String getMeterId() {
+    public Long getMeterId() {
         return meterId;
     }
 
-    public void setMeterId(String meterId) {
+    public void setMeterId(Long meterId) {
         this.meterId = meterId;
     }
 

@@ -1,0 +1,72 @@
+.cute-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+
+.cute-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.cute-table th {
+  padding: 14px 18px;
+  background: #FDFAFC;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1.5px solid var(--border-subtle);
+}
+
+.cute-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  vertical-align: middle;
+}
+
+.cute-table tbody tr {
+  transition: background var(--transition-fast);
+}
+
+.cute-table tbody tr:hover {
+  background: #FFF9FC;
+}
+
+.cute-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cute-table-loading,
+.cute-table-empty {
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.cute-table-empty__icon {
+  font-size: 28px;
+}
+
+.cute-table-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(255, 182, 213, 0.3);
+  border-top-color: var(--primary-pink);
+  border-radius: 50%;
+  animation: cuteSpin 0.8s linear infinite;
+}
