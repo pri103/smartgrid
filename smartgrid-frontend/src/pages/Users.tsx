@@ -355,6 +355,7 @@ export const Users: React.FC = () => {
             onChange={(e) => setRegForm({ ...regForm, role: e.target.value as Role })}
             options={[
               { value: 'USER', label: 'USER (Can view only own assigned meters & alerts)' },
+              { value: 'FACILITY_MANAGER', label: 'FACILITY_MANAGER (Thresholds and alert resolution)' },
               { value: 'ADMIN', label: 'ADMIN (Full system control & incident resolution)' },
             ]}
           />

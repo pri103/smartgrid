@@ -1,5 +1,7 @@
 package com.example.demo.dto;
 
+import java.time.LocalDate;
+
 public class MeterDto {
     private Long meterId;
     private String meterNumber;
@@ -8,11 +10,16 @@ public class MeterDto {
     private String status;
     private Double threshold;
     private Long userId;
+    private LocalDate installedDate;
 
     public MeterDto() {
     }
 
     public MeterDto(Long meterId, String meterNumber, String location, String owner, String status, Double threshold, Long userId) {
+        this(meterId, meterNumber, location, owner, status, threshold, userId, null);
+    }
+
+    public MeterDto(Long meterId, String meterNumber, String location, String owner, String status, Double threshold, Long userId, LocalDate installedDate) {
         this.meterId = meterId;
         this.meterNumber = meterNumber;
         this.location = location;
@@ -20,6 +27,7 @@ public class MeterDto {
         this.status = status;
         this.threshold = threshold;
         this.userId = userId;
+        this.installedDate = installedDate;
     }
 
     public Long getMeterId() { return meterId; }
@@ -36,4 +44,6 @@ public class MeterDto {
     public void setThreshold(Double threshold) { this.threshold = threshold; }
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
+    public LocalDate getInstalledDate() { return installedDate; }
+    public void setInstalledDate(LocalDate installedDate) { this.installedDate = installedDate; }
 }

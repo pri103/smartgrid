@@ -20,11 +20,11 @@ public class DataSeeder {
         return args -> {
             if (usageRepository.count() == 0) {
                 LocalDateTime now = LocalDateTime.now();
-                usageRepository.save(new UsageRecord(1L, now.minusDays(2), 31.5));
-                usageRepository.save(new UsageRecord(1L, now.minusHours(10), 42.0));
-                usageRepository.save(new UsageRecord(1L, now.minusHours(3), 47.8));
-                usageRepository.save(new UsageRecord(2L, now.minusDays(1), 29.4));
-                usageRepository.save(new UsageRecord(3L, now.minusHours(5), 55.2));
+                usageRepository.save(new UsageRecord(1L, now.minusDays(2), 31.5, 229.4));
+                usageRepository.save(new UsageRecord(1L, now.minusHours(10), 42.0, 231.1));
+                usageRepository.save(new UsageRecord(1L, now.minusHours(3), 47.8, 228.6));
+                usageRepository.save(new UsageRecord(2L, now.minusDays(1), 29.4, 232.0));
+                usageRepository.save(new UsageRecord(3L, now.minusHours(5), 55.2, 226.8));
                 log.info("Seeded 5 demo usage records in usage_records table");
             }
         };

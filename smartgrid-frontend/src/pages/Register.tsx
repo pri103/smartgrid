@@ -110,6 +110,7 @@ export const Register: React.FC = () => {
             onChange={(e) => setRole(e.target.value as Role)}
             options={[
               { value: 'USER', label: 'USER — Telemetry, Usage Reports & Anomaly Monitoring' },
+              { value: 'FACILITY_MANAGER', label: 'FACILITY MANAGER — Thresholds & Alert Resolution' },
               { value: 'ADMIN', label: 'ADMIN — Full Management & Incident Resolution' },
             ]}
             hint="Admins can register new meters and resolve grid anomaly alerts."

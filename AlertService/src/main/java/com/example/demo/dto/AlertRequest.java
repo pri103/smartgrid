@@ -20,6 +20,9 @@ public class AlertRequest {
 
     private String message;
     private String status;
+    private Long usageId;
+    private String type;
+    private String severity;
 
     public AlertRequest() {
     }
@@ -42,4 +45,10 @@ public class AlertRequest {
     public void setMessage(String message) { this.message = message; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Long getUsageId() { return usageId; }
+    public void setUsageId(Long usageId) { this.usageId = usageId; }
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+    public String getSeverity() { return severity; }
+    public void setSeverity(String severity) { this.severity = severity; }
 }

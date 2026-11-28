@@ -6,6 +6,9 @@ public class AlertRequestDto {
     private Double actualConsumption;
     private String message;
     private String status;
+    private Long usageId;
+    private String type;
+    private String severity;
 
     public AlertRequestDto() {
     }
@@ -57,4 +60,11 @@ public class AlertRequestDto {
     public void setStatus(String status) {
         this.status = status;
     }
+
+    public Long getUsageId() { return usageId; }
+    public void setUsageId(Long usageId) { this.usageId = usageId; }
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+    public String getSeverity() { return severity; }
+    public void setSeverity(String severity) { this.severity = severity; }
 }

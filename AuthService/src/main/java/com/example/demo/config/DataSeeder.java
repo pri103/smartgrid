@@ -28,7 +28,7 @@ public class DataSeeder {
 
     private void seedIfMissing(UserRepository repo, PasswordEncoder encoder,
                                String username, String email, String rawPassword, Role role) {
-        if (!repo.existsByUsername(username)) {
+        if (!repo.existsByUsername(username) && !repo.existsByEmail(email)) {
             repo.save(new User(username, email, encoder.encode(rawPassword), role));
             log.info("Seeded demo user '{}' with role {}", username, role);
         }

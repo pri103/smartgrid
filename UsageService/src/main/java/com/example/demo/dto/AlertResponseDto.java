@@ -10,6 +10,9 @@ public class AlertResponseDto {
     private String message;
     private String status;
     private LocalDateTime createdAt;
+    private Long usageId;
+    private String type;
+    private String severity;
 
     public AlertResponseDto() {
     }
@@ -79,4 +82,11 @@ public class AlertResponseDto {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
+    public Long getUsageId() { return usageId; }
+    public void setUsageId(Long usageId) { this.usageId = usageId; }
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+    public String getSeverity() { return severity; }
+    public void setSeverity(String severity) { this.severity = severity; }
 }

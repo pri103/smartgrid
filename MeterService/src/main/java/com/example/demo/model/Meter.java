@@ -3,6 +3,7 @@ package com.example.demo.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,7 +15,7 @@ public class Meter {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "meter_id")
     private Long meterId;
-
+ 
     @Column(name = "meter_number", nullable = false, unique = true)
     private String meterNumber;
 
@@ -29,6 +30,9 @@ public class Meter {
 
     @Column(nullable = false)
     private Double threshold = 50.0;
+
+    @Column(name = "installed_date")
+    private LocalDate installedDate;
 
     @Column(name = "user_id")
     private Long userId;
@@ -46,6 +50,7 @@ public class Meter {
         this.owner = owner;
         this.status = (status != null && !status.isBlank()) ? status : "ACTIVE";
         this.threshold = 50.0;
+        this.installedDate = LocalDate.now();
     }
 
     public Meter(String meterNumber, String location, String owner, String status, Double threshold) {
@@ -59,6 +64,7 @@ public class Meter {
         this.status = (status != null && !status.isBlank()) ? status : "ACTIVE";
         this.threshold = (threshold != null && threshold > 0) ? threshold : 50.0;
         this.userId = userId;
+        this.installedDate = LocalDate.now();
     }
 
     public Long getMeterId() { return meterId; }
@@ -75,6 +81,8 @@ public class Meter {
     public void setStatus(String status) { this.status = status; }
     public Double getThreshold() { return threshold; }
     public void setThreshold(Double threshold) { this.threshold = threshold; }
+    public LocalDate getInstalledDate() { return installedDate; }
+    public void setInstalledDate(LocalDate installedDate) { this.installedDate = installedDate; }
     public List<MeterReading> getReadings() { return readings; }
     public void setReadings(List<MeterReading> readings) { this.readings = readings; }
 }

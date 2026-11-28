@@ -1,4 +1,4 @@
-export type Role = 'USER' | 'ADMIN';
+export type Role = 'USER' | 'ADMIN' | 'FACILITY_MANAGER';
 
 export interface User {
   id?: number;
@@ -32,6 +32,7 @@ export interface Meter {
   status: string;
   threshold: number;
   userId?: number;
+  installedDate?: string;
 }
 
 export interface MeterRequest {
@@ -41,6 +42,7 @@ export interface MeterRequest {
   status?: string;
   threshold?: number;
   userId?: number;
+  installedDate?: string;
 }
 
 export interface MeterReading {
@@ -48,12 +50,14 @@ export interface MeterReading {
   meterId: number;
   timestamp: string;
   consumption: number;
+  voltage?: number;
 }
 
 export interface UsageRequest {
   meterId: number;
   consumption: number;
   timestamp?: string;
+  voltage?: number;
 }
 
 export interface UsageResponse {
@@ -68,6 +72,8 @@ export interface UsageResponse {
 }
 
 export type AlertStatus = 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
+export type AlertType = 'OVERLOAD' | 'SPIKE' | 'LOW_VOLTAGE' | 'TAMPER';
+export type AlertSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 export interface Alert {
   id: number;
@@ -79,6 +85,9 @@ export interface Alert {
   createdAt: string;
   resolutionNotes?: string;
   resolvedAt?: string;
+  usageId?: number;
+  type?: AlertType;
+  severity?: AlertSeverity;
 }
 
 export interface AlertRequest {
@@ -87,6 +96,9 @@ export interface AlertRequest {
   actualConsumption: number;
   message?: string;
   status?: string;
+  usageId?: number;
+  type?: AlertType;
+  severity?: AlertSeverity;
 }
 
 export interface DashboardSummary {

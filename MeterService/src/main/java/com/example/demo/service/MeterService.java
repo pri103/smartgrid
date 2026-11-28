@@ -61,6 +61,9 @@ public class MeterService {
                 threshold,
                 request.getUserId()
         );
+        if (request.getInstalledDate() != null) {
+            meter.setInstalledDate(request.getInstalledDate());
+        }
 
         return toMeterDto(meterRepository.save(meter));
     }
@@ -136,6 +139,9 @@ public class MeterService {
         if (request.getUserId() != null) {
             meter.setUserId(request.getUserId());
         }
+        if (request.getInstalledDate() != null) {
+            meter.setInstalledDate(request.getInstalledDate());
+        }
 
         return toMeterDto(meterRepository.save(meter));
     }
@@ -205,6 +211,8 @@ public class MeterService {
                         alertMsg,
                         "OPEN"
                 );
+                alertReq.setType("OVERLOAD");
+                alertReq.setSeverity("HIGH");
 
                 alertClient.createAlert(alertReq);
                 log.info("Automatically generated alert for meter {} (reading: {}, threshold: {})",
@@ -272,7 +280,8 @@ public class MeterService {
                 meter.getOwner(),
                 meter.getStatus(),
                 meter.getThreshold(),
-                meter.getUserId()
+                meter.getUserId(),
+                meter.getInstalledDate()
         );
     }
 

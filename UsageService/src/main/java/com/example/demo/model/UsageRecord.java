@@ -23,13 +23,21 @@ public class UsageRecord {
     @Column(nullable = false)
     private Double consumption;
 
+    @Column
+    private Double voltage;
+
     public UsageRecord() {
     }
 
     public UsageRecord(Long meterId, LocalDateTime timestamp, Double consumption) {
+        this(meterId, timestamp, consumption, null);
+    }
+
+    public UsageRecord(Long meterId, LocalDateTime timestamp, Double consumption, Double voltage) {
         this.meterId = meterId;
         this.timestamp = (timestamp != null) ? timestamp : LocalDateTime.now();
         this.consumption = consumption;
+        this.voltage = voltage;
     }
 
     public Long getId() { return id; }
@@ -40,4 +48,6 @@ public class UsageRecord {
     public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
     public Double getConsumption() { return consumption; }
     public void setConsumption(Double consumption) { this.consumption = consumption; }
+    public Double getVoltage() { return voltage; }
+    public void setVoltage(Double voltage) { this.voltage = voltage; }
 }

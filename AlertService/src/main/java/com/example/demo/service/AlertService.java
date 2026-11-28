@@ -17,10 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 public class AlertService {
+
+    private static final Set<String> ALERT_TYPES = Set.of("OVERLOAD", "SPIKE", "LOW_VOLTAGE", "TAMPER");
+    private static final Set<String> SEVERITIES = Set.of("LOW", "MEDIUM", "HIGH", "CRITICAL");
 
     private final AlertRepository alertRepository;
     private final ThresholdConfigRepository thresholdConfigRepository;
@@ -49,6 +53,11 @@ public class AlertService {
                 message,
                 request.getStatus()
         );
+        alert.setUsageId(request.getUsageId());
+        alert.setType(normalizeToken(request.getType(), ALERT_TYPES, "OVERLOAD",
+                "Alert type must be one of OVERLOAD, SPIKE, LOW_VOLTAGE, TAMPER"));
+        alert.setSeverity(normalizeToken(request.getSeverity(), SEVERITIES, "HIGH",
+                "Alert severity must be one of LOW, MEDIUM, HIGH, CRITICAL"));
         return toAlertResponse(alertRepository.save(alert));
     }
 
@@ -185,6 +194,17 @@ public class AlertService {
         return toThresholdDto(thresholdConfigRepository.save(config));
     }
 
+    private String normalizeToken(String value, Set<String> allowed, String defaultValue, String errorMessage) {
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+        String normalized = value.trim().toUpperCase();
+        if (!allowed.contains(normalized)) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+        return normalized;
+    }
+
     private Alert findAlertOrThrow(Long id) {
         return alertRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Alert not found with id: " + id));
@@ -215,7 +235,10 @@ public class AlertService {
                 alert.getStatus(),
                 alert.getCreatedAt(),
                 alert.getResolutionNotes(),
-                alert.getResolvedAt()
+                alert.getResolvedAt(),
+                alert.getUsageId(),
+                alert.getType(),
+                alert.getSeverity()
         );
     }
 

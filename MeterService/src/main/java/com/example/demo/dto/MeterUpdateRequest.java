@@ -2,6 +2,8 @@ package com.example.demo.dto;
 
 import jakarta.validation.constraints.Positive;
 
+import java.time.LocalDate;
+
 public class MeterUpdateRequest {
     private String meterNumber;
     private String location;
@@ -12,6 +14,7 @@ public class MeterUpdateRequest {
     private Double threshold;
 
     private Long userId;
+    private LocalDate installedDate;
 
     public MeterUpdateRequest() {
     }
@@ -28,4 +31,6 @@ public class MeterUpdateRequest {
     public void setThreshold(Double threshold) { this.threshold = threshold; }
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
+    public LocalDate getInstalledDate() { return installedDate; }
+    public void setInstalledDate(LocalDate installedDate) { this.installedDate = installedDate; }
 }

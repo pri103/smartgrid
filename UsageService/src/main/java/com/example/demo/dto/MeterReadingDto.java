@@ -8,15 +8,21 @@ public class MeterReadingDto {
     private Long meterId;
     private LocalDateTime timestamp;
     private Double consumption;
+    private Double voltage;
 
     public MeterReadingDto() {
     }
 
     public MeterReadingDto(Long id, Long meterId, LocalDateTime timestamp, Double consumption) {
+        this(id, meterId, timestamp, consumption, null);
+    }
+
+    public MeterReadingDto(Long id, Long meterId, LocalDateTime timestamp, Double consumption, Double voltage) {
         this.id = id;
         this.meterId = meterId;
         this.timestamp = timestamp;
         this.consumption = consumption;
+        this.voltage = voltage;
     }
 
     public Long getId() {
@@ -49,5 +55,13 @@ public class MeterReadingDto {
 
     public void setConsumption(Double consumption) {
         this.consumption = consumption;
+    }
+
+    public Double getVoltage() {
+        return voltage;
+    }
+
+    public void setVoltage(Double voltage) {
+        this.voltage = voltage;
     }
 }

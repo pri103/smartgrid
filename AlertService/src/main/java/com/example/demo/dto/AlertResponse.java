@@ -12,12 +12,21 @@ public class AlertResponse {
     private LocalDateTime createdAt;
     private String resolutionNotes;
     private LocalDateTime resolvedAt;
+    private Long usageId;
+    private String type;
+    private String severity;
 
     public AlertResponse() {
     }
 
     public AlertResponse(Long id, Long meterId, Double threshold, Double actualConsumption, String message,
                          String status, LocalDateTime createdAt, String resolutionNotes, LocalDateTime resolvedAt) {
+        this(id, meterId, threshold, actualConsumption, message, status, createdAt, resolutionNotes, resolvedAt, null, null, null);
+    }
+
+    public AlertResponse(Long id, Long meterId, Double threshold, Double actualConsumption, String message,
+                         String status, LocalDateTime createdAt, String resolutionNotes, LocalDateTime resolvedAt,
+                         Long usageId, String type, String severity) {
         this.id = id;
         this.meterId = meterId;
         this.threshold = threshold;
@@ -27,6 +36,9 @@ public class AlertResponse {
         this.createdAt = createdAt;
         this.resolutionNotes = resolutionNotes;
         this.resolvedAt = resolvedAt;
+        this.usageId = usageId;
+        this.type = type;
+        this.severity = severity;
     }
 
     public Long getId() { return id; }
@@ -47,4 +59,10 @@ public class AlertResponse {
     public void setResolutionNotes(String resolutionNotes) { this.resolutionNotes = resolutionNotes; }
     public LocalDateTime getResolvedAt() { return resolvedAt; }
     public void setResolvedAt(LocalDateTime resolvedAt) { this.resolvedAt = resolvedAt; }
+    public Long getUsageId() { return usageId; }
+    public void setUsageId(Long usageId) { this.usageId = usageId; }
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+    public String getSeverity() { return severity; }
+    public void setSeverity(String severity) { this.severity = severity; }
 }

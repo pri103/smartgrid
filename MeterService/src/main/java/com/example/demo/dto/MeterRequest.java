@@ -3,6 +3,8 @@ package com.example.demo.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
+import java.time.LocalDate;
+
 public class MeterRequest {
 
     @NotBlank(message = "Meter number cannot be blank")
@@ -20,6 +22,8 @@ public class MeterRequest {
     private Double threshold; // Optional; defaults to 50.0
 
     private Long userId; // Optional: user ID of owner
+
+    private LocalDate installedDate; // Optional; defaults to today
 
     public MeterRequest() {
     }
@@ -91,5 +95,13 @@ public class MeterRequest {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public LocalDate getInstalledDate() {
+        return installedDate;
+    }
+
+    public void setInstalledDate(LocalDate installedDate) {
+        this.installedDate = installedDate;
     }
 }

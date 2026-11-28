@@ -14,6 +14,15 @@ public class Alert {
     @Column(name = "meter_id", nullable = false)
     private Long meterId;
 
+    @Column(name = "usage_id")
+    private Long usageId;
+
+    @Column(name = "alert_type")
+    private String type = "OVERLOAD";
+
+    @Column
+    private String severity = "HIGH";
+
     @Column(nullable = false)
     private Double threshold;
 
@@ -45,6 +54,8 @@ public class Alert {
         this.message = message;
         this.status = (status != null && !status.isBlank()) ? status : "OPEN";
         this.createdAt = LocalDateTime.now();
+        this.type = "OVERLOAD";
+        this.severity = "HIGH";
     }
 
     public Long getId() {
@@ -61,6 +72,30 @@ public class Alert {
 
     public void setMeterId(Long meterId) {
         this.meterId = meterId;
+    }
+
+    public Long getUsageId() {
+        return usageId;
+    }
+
+    public void setUsageId(Long usageId) {
+        this.usageId = usageId;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getSeverity() {
+        return severity;
+    }
+
+    public void setSeverity(String severity) {
+        this.severity = severity;
     }
 
     public Double getThreshold() {

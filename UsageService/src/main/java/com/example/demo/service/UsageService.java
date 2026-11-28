@@ -52,10 +52,15 @@ public class UsageService {
 
         LocalDateTime timestamp = (request.getTimestamp() != null) ? request.getTimestamp() : LocalDateTime.now();
 
+        Double voltage = (request.getVoltage() != null && request.getVoltage() > 0)
+                ? request.getVoltage()
+                : 230.0;
+
         UsageRecord record = new UsageRecord(
                 request.getMeterId(),
                 timestamp,
-                request.getConsumption()
+                request.getConsumption(),
+                voltage
         );
 
         UsageRecord saved = usageRepository.save(record);
@@ -78,6 +83,9 @@ public class UsageService {
                         alertMsg,
                         "OPEN"
                 );
+                alertReq.setUsageId(saved.getId());
+                alertReq.setType("OVERLOAD");
+                alertReq.setSeverity("HIGH");
 
                 alertClient.createAlert(alertReq);
                 log.info("Dispatched anomaly alert to ALERT-SERVICE for meter {}", request.getMeterId());
@@ -336,7 +344,8 @@ public class UsageService {
                 record.getId(),
                 record.getMeterId(),
                 record.getTimestamp(),
-                record.getConsumption()
+                record.getConsumption(),
+                record.getVoltage()
         );
     }
 
