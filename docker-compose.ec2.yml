@@ -1,0 +1,39 @@
+# EC2 Production Override for GridPulse SmartGrid
+# Usage on EC2: docker compose -f docker-compose.yml -f docker-compose.ec2.yml up -d --build
+
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5432:5432"
+    volumes: !override
+      - /mnt/smartgrid-pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+
+  eureka-server:
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx384m -XX:+UseContainerSupport"
+
+  auth-service:
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx384m -XX:+UseContainerSupport"
+
+  meter-service:
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx384m -XX:+UseContainerSupport"
+
+  usage-service:
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx384m -XX:+UseContainerSupport"
+
+  alert-service:
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx384m -XX:+UseContainerSupport"
+
+  api-gateway:
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx384m -XX:+UseContainerSupport"
+
+  frontend:
+    ports: !override
+      - "80:80"

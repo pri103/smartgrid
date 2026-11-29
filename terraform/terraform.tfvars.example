@@ -1,0 +1,21 @@
+aws_region          = "us-east-1"
+project_name        = "gridpulse-smartgrid"
+environment         = "dev"
+instance_type       = "t3.medium"
+root_volume_size_gb = 30
+pg_volume_size_gb   = 20
+
+# Restrict SSH/admin access to your own IP CIDR (e.g. ["203.0.113.10/32"]), or leave [] to use SSM Session Manager
+allowed_ssh_cidrs   = []
+allowed_admin_cidrs = []
+ssh_public_key      = ""
+existing_key_name   = ""
+
+db_name     = "smartgrid"
+db_username = "postgres"
+db_password = "CHANGE_ME_STRONG_DB_PASSWORD"
+jwt_secret  = "CHANGE_ME_64_CHAR_HEX_JWT_SECRET_MINIMUM_32_BYTES_FOR_HS512"
+
+# Optional: set your repo URL to auto-clone & run `docker compose up -d --build` on first boot
+git_repo_url = ""
+git_branch   = "main"
